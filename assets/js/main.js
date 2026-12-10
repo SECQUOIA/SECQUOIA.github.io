@@ -1,327 +1,729 @@
 /*
-	Forty by HTML5 UP
-	html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
-*/
-
-(function($) {
-
-	skel.breakpoints({
-		xlarge: '(max-width: 1680px)',
-		large: '(max-width: 1280px)',
-		medium: '(max-width: 980px)',
-		small: '(max-width: 736px)',
-		xsmall: '(max-width: 480px)',
-		xxsmall: '(max-width: 360px)'
-	});
-
-	/**
-	 * Applies parallax scrolling to an element's background image.
-	 * @return {jQuery} jQuery object.
-	 */
-	$.fn._parallax = (skel.vars.browser == 'ie' || skel.vars.browser == 'edge' || skel.vars.mobile || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) ? function() { return $(this) } : function(intensity) {
-
-		var	$window = $(window),
-			$this = $(this);
-
-		if (this.length == 0 || intensity === 0)
-			return $this;
-
-		if (this.length > 1) {
-
-			for (var i=0; i < this.length; i++)
-				$(this[i])._parallax(intensity);
-
-			return $this;
-
-		}
-
-		if (!intensity)
-			intensity = 0.25;
-
-		$this.each(function() {
-
-			var $t = $(this),
-				on, off;
-
-			on = function() {
-
-				$t.css('background-position', 'center 100%, center 100%, center 0px');
-
-				$window
-					.on('scroll._parallax', function() {
-
-						var pos = parseInt($window.scrollTop()) - parseInt($t.position().top);
-
-						$t.css('background-position', 'center ' + (pos * (-1 * intensity)) + 'px');
-
-					});
-
-			};
-
-			off = function() {
-
-				$t
-					.css('background-position', '');
-
-				$window
-					.off('scroll._parallax');
-
-			};
-
-			skel.on('change', function() {
-
-				if (skel.breakpoint('medium').active)
-					(off)();
-				else
-					(on)();
-
-			});
-
-		});
-
-		$window
-			.off('load._parallax resize._parallax')
-			.on('load._parallax resize._parallax', function() {
-				$window.trigger('scroll');
-			});
-
-		return $(this);
-
-	};
-
-	$(function() {
-
-		var	$window = $(window),
-			$body = $('body'),
-			$wrapper = $('#wrapper'),
-			$header = $('#header'),
-			$banner = $('#banner');
-
-		// Fix: Enable IE-only tweaks.
-			if (skel.vars.browser == 'ie' || skel.vars.browser == 'edge')
-				$body.addClass('is-ie');
-
-		// Fix: Placeholder polyfill.
-			$('form').placeholder();
-
-		// Prioritize "important" elements on medium.
-			skel.on('+medium -medium', function() {
-				$.prioritize(
-					'.important\\28 medium\\29',
-					skel.breakpoint('medium').active
-				);
-			});
-
-		// Scrolly.
-			$('.scrolly').scrolly({
-				offset: function() {
-					return $header.height() - 2;
-				}
-			});
-
-		// Apply data-position alignment to native lazy-loaded tile images without intercepting clicks.
-			$('.tiles > article > .image > img[data-position]').each(function() {
-				var $img = $(this);
-				$img.css('object-position', $img.data('position'));
-			});
-
-		// Remove redundant tab stops on any remaining self-referential spotlight image anchors.
-			$('.spotlights a.image[href^="#"]').each(function() {
-				var $a = $(this),
-					targetId = $a.attr('href').slice(1);
-				if (targetId && $a.closest('section#' + targetId).length > 0) {
-					$a.attr({ 'tabindex': '-1', 'aria-hidden': 'true' });
-				}
-			});
-
-		// Header.
-			if (skel.vars.IEVersion < 9)
-				$header.removeClass('alt');
-
-			if ($banner.length > 0
-			&&	$header.hasClass('alt')) {
-
-				$window.on('resize', function() {
-					$window.trigger('scroll');
-				});
-
-				$window.on('load', function() {
-
-					$banner.scrollex({
-						bottom:		$header.height() + 10,
-						terminate:	function() { $header.removeClass('alt'); },
-						enter:		function() { $header.addClass('alt'); },
-						leave:		function() { $header.removeClass('alt'); $header.addClass('reveal'); }
-					});
-
-					window.setTimeout(function() {
-						$window.triggerHandler('scroll');
-					}, 100);
-
-				});
-
-			}
-
-		// Banner parallax on background-image banners only (Home).
-			$banner.each(function() {
-				var $this = $(this);
-				if ($this.children('.image').length === 0)
-					$this._parallax(0.275);
-			});
-
-		// Menu.
-			var $menu = $('#menu'),
-				$menuToggle = $('#header .menu-toggle, #header a[href="#menu"]'),
-				$menuInner,
-				$closeBtn;
-
-			$menu.wrapInner('<div class="inner"></div>');
-			$menuInner = $menu.children('.inner');
-			$menu._locked = false;
-
-			$menu._lock = function() {
-
-				if ($menu._locked)
-					return false;
-
-				$menu._locked = true;
-
-				window.setTimeout(function() {
-					$menu._locked = false;
-				}, 350);
-
-				return true;
-
-			};
-
-			$menu._setOpenState = function(isOpen, restoreFocus) {
-				var $bgRegions = $wrapper.add('.skip-link');
-				$menuToggle.attr('aria-expanded', isOpen ? 'true' : 'false');
-				$bgRegions.each(function() {
-					this.inert = !!isOpen;
-					if (isOpen)
-						$(this).attr('aria-hidden', 'true');
-					else
-						$(this).removeAttr('aria-hidden');
-				});
-				if (isOpen) {
-					window.setTimeout(function() {
-						var $firstLink = $menu.find('a, button').first();
-						if ($firstLink.length > 0)
-							$firstLink[0].focus();
-					}, 50);
-				} else if (restoreFocus && $menuToggle.length > 0) {
-					$menuToggle[0].focus();
-				}
-			};
-
-			$menu._show = function() {
-
-				if ($menu._lock()) {
-					$body.addClass('is-menu-visible');
-					$menu._setOpenState(true, false);
-				}
-
-			};
-
-			$menu._hide = function(restoreFocus) {
-
-				if (!$body.hasClass('is-menu-visible'))
-					return;
-
-				if ($menu._lock()) {
-					$body.removeClass('is-menu-visible');
-					$menu._setOpenState(false, !!restoreFocus);
-				}
-
-			};
-
-			$menu._toggle = function() {
-
-				if ($body.hasClass('is-menu-visible'))
-					$menu._hide(true);
-				else
-					$menu._show();
-
-			};
-
-			$menuInner
-				.on('click', function(event) {
-					event.stopPropagation();
-				})
-				.on('click', 'a', function(event) {
-					if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.which > 1)
-						return;
-					event.stopPropagation();
-					$menu._hide(false);
-				});
-
-			$closeBtn = $('<button type="button" class="close" aria-label="Close menu">Close</button>');
-			$closeBtn.on('click', function(event) {
-				event.stopPropagation();
-				event.preventDefault();
-				$menu._hide(true);
-			});
-
-			$menu
-				.appendTo($body)
-				.on('click', function(event) {
-
-					event.stopPropagation();
-					event.preventDefault();
-
-					$menu._hide(true);
-
-				})
-				.append($closeBtn);
-
-			$body
-				.on('click', 'a[href="#menu"], button.menu-toggle', function(event) {
-
-					event.stopPropagation();
-					event.preventDefault();
-
-					// Toggle.
-						$menu._toggle();
-
-				})
-				.on('click', function(event) {
-
-					// Hide.
-						$menu._hide(false);
-
-				})
-				.on('keydown', function(event) {
-
-					if (!$body.hasClass('is-menu-visible'))
-						return;
-
-					// Hide on escape.
-						if (event.key === 'Escape' || event.keyCode == 27) {
-							event.preventDefault();
-							$menu._hide(true);
-							return;
-						}
-
-					// Keep Tab / Shift+Tab focus within the open modal menu.
-						if (event.key === 'Tab' || event.keyCode == 9) {
-							var $focusable = $menu.find('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])').filter(':visible');
-							if ($focusable.length === 0)
-								return;
-							var firstEl = $focusable[0],
-								lastEl = $focusable[$focusable.length - 1];
-							if (event.shiftKey && (document.activeElement === firstEl || !$menu[0].contains(document.activeElement))) {
-								event.preventDefault();
-								lastEl.focus();
-							} else if (!event.shiftKey && (document.activeElement === lastEl || !$menu[0].contains(document.activeElement))) {
-								event.preventDefault();
-								firstEl.focus();
-							}
-						}
-
-				});
-
-	});
-
-})(jQuery);
+ * SECQUOIA site core UI interactions (vanilla JavaScript).
+ * Replaces legacy jQuery, Skel, Scrollex, Scrolly, and Util scripts from Forty by HTML5 UP.
+ */
+(function (root) {
+  'use strict';
+
+  var FOCUSABLE_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  var MENU_LOCK_MS = 350;
+  var MENU_FOCUS_DELAY_MS = 50;
+  var PARALLAX_INTENSITY = 0.275;
+
+  function toArray(list) {
+    return list ? Array.prototype.slice.call(list) : [];
+  }
+
+  function matchMediaQuery(win, query) {
+    if (win && typeof win.matchMedia === 'function') {
+      try {
+        return win.matchMedia(query);
+      } catch (_err) {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  function addMediaChangeListener(mql, handler) {
+    if (!mql || typeof handler !== 'function') return function () {};
+    if (typeof mql.addEventListener === 'function') {
+      mql.addEventListener('change', handler);
+      return function () {
+        if (typeof mql.removeEventListener === 'function') {
+          mql.removeEventListener('change', handler);
+        }
+      };
+    }
+    if (typeof mql.addListener === 'function') {
+      mql.addListener(handler);
+      return function () {
+        if (typeof mql.removeListener === 'function') {
+          mql.removeListener(handler);
+        }
+      };
+    }
+    return function () {};
+  }
+
+  function getScrollY(win) {
+    if (!win) return 0;
+    if (typeof win.scrollY === 'number') return win.scrollY;
+    if (typeof win.pageYOffset === 'number') return win.pageYOffset;
+    if (win.document && win.document.documentElement && typeof win.document.documentElement.scrollTop === 'number') {
+      return win.document.documentElement.scrollTop;
+    }
+    return 0;
+  }
+
+  function getElementHeight(el) {
+    if (!el) return 0;
+    if (typeof el.getBoundingClientRect === 'function') {
+      var rect = el.getBoundingClientRect();
+      if (rect && typeof rect.height === 'number' && rect.height > 0) {
+        return rect.height;
+      }
+    }
+    return typeof el.offsetHeight === 'number' ? el.offsetHeight : 0;
+  }
+
+  function hasDirectChildClass(parent, className) {
+    if (!parent || !parent.children) return false;
+    var kids = toArray(parent.children);
+    for (var i = 0; i < kids.length; i += 1) {
+      if (kids[i] && kids[i].classList && kids[i].classList.contains(className)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function findClosestAnchor(node, boundary) {
+    var cur = node;
+    while (cur && cur !== boundary) {
+      if (cur.tagName && String(cur.tagName).toUpperCase() === 'A') {
+        return cur;
+      }
+      cur = cur.parentElement || cur.parentNode || null;
+    }
+    return null;
+  }
+
+  function findClosestToggle(node, boundary) {
+    var cur = node;
+    while (cur && cur !== boundary) {
+      if (cur.nodeType === 1) {
+        var tag = String(cur.tagName || '').toUpperCase();
+        var isToggleBtn = tag === 'BUTTON' && cur.classList && cur.classList.contains('menu-toggle');
+        var isMenuLink = tag === 'A' && cur.getAttribute && cur.getAttribute('href') === '#menu';
+        if (isToggleBtn || isMenuLink) {
+          return cur;
+        }
+      }
+      cur = cur.parentElement || cur.parentNode || null;
+    }
+    return null;
+  }
+
+  function isModifiedClick(event) {
+    if (!event) return false;
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return true;
+    if (typeof event.button === 'number' && event.button > 0) return true;
+    if (typeof event.which === 'number' && event.which > 1) return true;
+    return false;
+  }
+
+  function isElementVisible(el, boundary, win) {
+    if (!el) return false;
+    if (el.disabled) return false;
+    var cur = el;
+    while (cur && cur !== boundary) {
+      if (cur.hidden) return false;
+      if (cur.getAttribute && cur.getAttribute('aria-hidden') === 'true') return false;
+      if (cur.style && (cur.style.display === 'none' || cur.style.visibility === 'hidden')) return false;
+      cur = cur.parentElement || cur.parentNode || null;
+    }
+    if (win && typeof win.getComputedStyle === 'function') {
+      var computed = win.getComputedStyle(el);
+      if (computed && (computed.display === 'none' || computed.visibility === 'hidden')) {
+        return false;
+      }
+    }
+    if (typeof el.getClientRects === 'function') {
+      return el.getClientRects().length > 0;
+    }
+    return true;
+  }
+
+  function getFocusableElements(container, win) {
+    if (!container || typeof container.querySelectorAll !== 'function') return [];
+    return toArray(container.querySelectorAll(FOCUSABLE_SELECTOR)).filter(function (el) {
+      return isElementVisible(el, container, win);
+    });
+  }
+
+  function applyTileImagePositions(doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return 0;
+    var imgs = toArray(doc.querySelectorAll('.tiles > article > .image > img[data-position]'));
+    var applied = 0;
+    imgs.forEach(function (img) {
+      var pos = img.getAttribute ? String(img.getAttribute('data-position') || '').trim() : '';
+      if (pos && img.style) {
+        img.style.objectPosition = pos;
+        applied += 1;
+      }
+    });
+    return applied;
+  }
+
+  function hideSelfReferentialSpotlights(doc) {
+    if (!doc || typeof doc.querySelectorAll !== 'function') return 0;
+    var links = toArray(doc.querySelectorAll('.spotlights a.image[href^="#"]'));
+    var updated = 0;
+    links.forEach(function (link) {
+      var href = link.getAttribute ? String(link.getAttribute('href') || '') : '';
+      var targetId = href.slice(1);
+      if (!targetId) return;
+      var ancestor = link.parentElement || link.parentNode || null;
+      while (ancestor) {
+        if (ancestor.nodeType === 1 && String(ancestor.tagName || '').toUpperCase() === 'SECTION' && ancestor.id === targetId) {
+          link.setAttribute('tabindex', '-1');
+          link.setAttribute('aria-hidden', 'true');
+          updated += 1;
+          break;
+        }
+        ancestor = ancestor.parentElement || ancestor.parentNode || null;
+      }
+    });
+    return updated;
+  }
+
+  function initSmoothScroll(doc, win, header) {
+    if (!doc || !win || typeof doc.querySelectorAll !== 'function') return { count: 0 };
+    var links = toArray(doc.querySelectorAll('.scrolly'));
+    var bound = 0;
+
+    links.forEach(function (link) {
+      var href = link.getAttribute ? String(link.getAttribute('href') || '') : '';
+      if (href.charAt(0) !== '#' || href.length < 2) return;
+      bound += 1;
+
+      link.addEventListener('click', function (event) {
+        if (isModifiedClick(event)) return;
+        var currentHref = link.getAttribute ? String(link.getAttribute('href') || '') : href;
+        if (currentHref.charAt(0) !== '#' || currentHref.length < 2) return;
+
+        var rawId = currentHref.slice(1);
+        var targetId = rawId;
+        try {
+          targetId = decodeURIComponent(rawId);
+        } catch (_err) {
+          targetId = rawId;
+        }
+
+        var target = doc.getElementById ? doc.getElementById(targetId) : null;
+        if (!target) return;
+
+        if (event && typeof event.preventDefault === 'function') {
+          event.preventDefault();
+        }
+
+        var scrollY = getScrollY(win);
+        var rawTop = 0;
+        if (typeof target.getBoundingClientRect === 'function') {
+          rawTop = target.getBoundingClientRect().top + scrollY;
+        } else if (typeof target.offsetTop === 'number') {
+          rawTop = target.offsetTop;
+        }
+        var headerOffset = Math.max(getElementHeight(header) - 2, 0);
+        var destination = Math.max(Math.round(Math.max(rawTop, 0) - headerOffset), 0);
+
+        var reducedMotionMql = matchMediaQuery(win, '(prefers-reduced-motion: reduce)');
+        var reducedMotion = Boolean(reducedMotionMql && reducedMotionMql.matches);
+        var behavior = reducedMotion ? 'auto' : 'smooth';
+
+        if (typeof win.scrollTo === 'function') {
+          try {
+            win.scrollTo({ top: destination, behavior: behavior });
+          } catch (_err) {
+            win.scrollTo(0, destination);
+          }
+        }
+      });
+    });
+
+    return { count: bound };
+  }
+
+  function initHeaderReveal(doc, win, header, banner) {
+    if (!header || !banner || !header.classList || !header.classList.contains('alt')) {
+      return null;
+    }
+
+    var inBanner = true;
+    var observer = null;
+    var observedMargin = null;
+
+    function applyHeaderState(isInBanner) {
+      if (isInBanner === inBanner) return;
+      inBanner = isInBanner;
+      if (isInBanner) {
+        header.classList.add('alt');
+      } else {
+        header.classList.remove('alt');
+        header.classList.add('reveal');
+      }
+    }
+
+    function computeThreshold() {
+      return Math.round(getElementHeight(header) + 10);
+    }
+
+    function updateFromRect() {
+      if (typeof banner.getBoundingClientRect !== 'function') return;
+      var rect = banner.getBoundingClientRect();
+      var threshold = computeThreshold();
+      applyHeaderState(rect.bottom > threshold);
+    }
+
+    function setupObserver() {
+      if (typeof win.IntersectionObserver !== 'function') {
+        return false;
+      }
+      var threshold = computeThreshold();
+      var rootMargin = '-' + threshold + 'px 0px 0px 0px';
+      if (observer && observedMargin === rootMargin) {
+        return true;
+      }
+      if (observer && typeof observer.disconnect === 'function') {
+        observer.disconnect();
+      }
+      observedMargin = rootMargin;
+      observer = new win.IntersectionObserver(
+        function (entries) {
+          if (!entries || entries.length === 0) return;
+          var entry = entries[entries.length - 1];
+          applyHeaderState(Boolean(entry.isIntersecting));
+        },
+        {
+          root: null,
+          rootMargin: rootMargin,
+          threshold: 0
+        }
+      );
+      observer.observe(banner);
+      return true;
+    }
+
+    var usingObserver = setupObserver();
+
+    function onResizeOrLoad() {
+      if (usingObserver) {
+        setupObserver();
+      } else {
+        updateFromRect();
+      }
+    }
+
+    if (typeof win.addEventListener === 'function') {
+      if (!usingObserver) {
+        win.addEventListener('scroll', updateFromRect, { passive: true });
+      }
+      win.addEventListener('resize', onResizeOrLoad, { passive: true });
+      win.addEventListener('load', onResizeOrLoad);
+    }
+
+    if (!usingObserver) {
+      updateFromRect();
+    }
+
+    return {
+      mode: usingObserver ? 'IntersectionObserver' : 'scroll',
+      update: usingObserver ? setupObserver : updateFromRect,
+      disconnect: function () {
+        if (observer && typeof observer.disconnect === 'function') {
+          observer.disconnect();
+        }
+        if (typeof win.removeEventListener === 'function') {
+          if (!usingObserver) {
+            win.removeEventListener('scroll', updateFromRect);
+          }
+          win.removeEventListener('resize', onResizeOrLoad);
+          win.removeEventListener('load', onResizeOrLoad);
+        }
+      }
+    };
+  }
+
+  function initBannerParallax(win, banner) {
+    if (!win || !banner || hasDirectChildClass(banner, 'image')) {
+      return null;
+    }
+
+    var reducedMotionMql = matchMediaQuery(win, '(prefers-reduced-motion: reduce)');
+    var mediumMql = matchMediaQuery(win, '(max-width: 980px)');
+    var touchOnlyMql = matchMediaQuery(win, '(hover: none) and (pointer: coarse)');
+    var active = false;
+    var rafId = null;
+
+    function shouldEnable() {
+      if (reducedMotionMql && reducedMotionMql.matches) return false;
+      if (mediumMql && mediumMql.matches) return false;
+      if (touchOnlyMql && touchOnlyMql.matches) return false;
+      return true;
+    }
+
+    function renderPosition() {
+      rafId = null;
+      if (!active || !banner.style) return;
+      var bannerTop = typeof banner.offsetTop === 'number' ? banner.offsetTop : 0;
+      var pos = Math.round(getScrollY(win)) - Math.round(bannerTop);
+      var offset = Math.round(pos * -PARALLAX_INTENSITY);
+      if (offset === 0) offset = 0;
+      banner.style.backgroundPosition = 'center ' + offset + 'px';
+    }
+
+    function scheduleRender() {
+      if (!active) return;
+      if (typeof win.requestAnimationFrame === 'function') {
+        if (rafId !== null) return;
+        rafId = win.requestAnimationFrame(renderPosition);
+      } else {
+        renderPosition();
+      }
+    }
+
+    function enable() {
+      if (active) {
+        renderPosition();
+        return;
+      }
+      active = true;
+      renderPosition();
+      if (typeof win.addEventListener === 'function') {
+        win.addEventListener('scroll', scheduleRender, { passive: true });
+        win.addEventListener('resize', scheduleRender, { passive: true });
+        win.addEventListener('load', scheduleRender);
+      }
+    }
+
+    function disable() {
+      if (!active) {
+        if (banner.style) banner.style.backgroundPosition = '';
+        return;
+      }
+      active = false;
+      if (rafId !== null && typeof win.cancelAnimationFrame === 'function') {
+        win.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (typeof win.removeEventListener === 'function') {
+        win.removeEventListener('scroll', scheduleRender);
+        win.removeEventListener('resize', scheduleRender);
+        win.removeEventListener('load', scheduleRender);
+      }
+      if (banner.style) {
+        banner.style.backgroundPosition = '';
+      }
+    }
+
+    function sync() {
+      if (shouldEnable()) {
+        enable();
+      } else {
+        disable();
+      }
+    }
+
+    var unbinders = [
+      addMediaChangeListener(reducedMotionMql, sync),
+      addMediaChangeListener(mediumMql, sync),
+      addMediaChangeListener(touchOnlyMql, sync)
+    ];
+
+    sync();
+
+    return {
+      isActive: function () { return active; },
+      sync: sync,
+      destroy: function () {
+        disable();
+        unbinders.forEach(function (fn) { fn(); });
+      }
+    };
+  }
+
+  function initMenu(doc, win, opts) {
+    if (!doc || !doc.body) return null;
+    var menu = doc.getElementById ? doc.getElementById('menu') : null;
+    if (!menu) return null;
+
+    var body = doc.body;
+    var wrapper = doc.getElementById ? doc.getElementById('wrapper') : null;
+    var skipLinks = typeof doc.querySelectorAll === 'function' ? toArray(doc.querySelectorAll('.skip-link')) : [];
+    var toggles = typeof doc.querySelectorAll === 'function'
+      ? toArray(doc.querySelectorAll('#header .menu-toggle, #header a[href="#menu"]'))
+      : [];
+
+    var scheduleTimeout = (opts && opts.setTimeout) || (win && win.setTimeout ? win.setTimeout.bind(win) : setTimeout);
+    var cancelTimeout = (opts && opts.clearTimeout) || (win && win.clearTimeout ? win.clearTimeout.bind(win) : clearTimeout);
+    var lockMs = opts && typeof opts.lockMs === 'number' ? opts.lockMs : MENU_LOCK_MS;
+    var focusDelayMs = opts && typeof opts.focusDelayMs === 'number' ? opts.focusDelayMs : MENU_FOCUS_DELAY_MS;
+
+    // Wrap existing #menu children in <div class="inner"> if not already wrapped.
+    var menuInner = null;
+    if (menu.children) {
+      var directChildren = toArray(menu.children);
+      for (var i = 0; i < directChildren.length; i += 1) {
+        if (directChildren[i] && directChildren[i].classList && directChildren[i].classList.contains('inner')) {
+          menuInner = directChildren[i];
+          break;
+        }
+      }
+    }
+    if (!menuInner) {
+      menuInner = doc.createElement('div');
+      menuInner.className = 'inner';
+      var existingNodes = menu.childNodes ? toArray(menu.childNodes) : toArray(menu.children);
+      existingNodes.forEach(function (child) {
+        menuInner.appendChild(child);
+      });
+      menu.appendChild(menuInner);
+    }
+
+    // Add accessible close button if not already present.
+    var closeBtn = menu.querySelector ? menu.querySelector('button.close') : null;
+    if (!closeBtn) {
+      closeBtn = doc.createElement('button');
+      closeBtn.setAttribute('type', 'button');
+      closeBtn.className = 'close';
+      closeBtn.setAttribute('aria-label', 'Close menu');
+      closeBtn.textContent = 'Close';
+      menu.appendChild(closeBtn);
+    }
+
+    // Move #menu directly onto <body> so setting #wrapper.inert never traps #menu.
+    if (menu.parentElement !== body && menu.parentNode !== body) {
+      body.appendChild(menu);
+    }
+
+    var bgRegions = [];
+    if (wrapper) bgRegions.push(wrapper);
+    skipLinks.forEach(function (el) {
+      if (bgRegions.indexOf(el) === -1) bgRegions.push(el);
+    });
+
+    var locked = false;
+    var lockTimer = null;
+    var focusTimer = null;
+    var lastTrigger = null;
+
+    function isVisible() {
+      return Boolean(body.classList && body.classList.contains('is-menu-visible'));
+    }
+
+    function clearLock() {
+      if (lockTimer !== null) {
+        cancelTimeout(lockTimer);
+        lockTimer = null;
+      }
+      locked = false;
+    }
+
+    function acquireLock() {
+      if (locked) return false;
+      locked = true;
+      lockTimer = scheduleTimeout(function () {
+        lockTimer = null;
+        locked = false;
+      }, lockMs);
+      return true;
+    }
+
+    function clearFocusTimer() {
+      if (focusTimer !== null) {
+        cancelTimeout(focusTimer);
+        focusTimer = null;
+      }
+    }
+
+    function setOpenState(isOpen, restoreFocus) {
+      toggles.forEach(function (toggleEl) {
+        toggleEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+
+      menu.inert = !isOpen;
+      if (isOpen) {
+        menu.removeAttribute('aria-hidden');
+      } else {
+        menu.setAttribute('aria-hidden', 'true');
+      }
+
+      bgRegions.forEach(function (region) {
+        region.inert = Boolean(isOpen);
+        if (isOpen) {
+          region.setAttribute('aria-hidden', 'true');
+        } else {
+          region.removeAttribute('aria-hidden');
+        }
+      });
+
+      clearFocusTimer();
+      if (isOpen) {
+        focusTimer = scheduleTimeout(function () {
+          focusTimer = null;
+          if (!isVisible()) return;
+          var focusable = getFocusableElements(menu, win);
+          if (focusable.length > 0 && typeof focusable[0].focus === 'function') {
+            focusable[0].focus();
+          }
+        }, focusDelayMs);
+      } else if (restoreFocus) {
+        var targetToggle = lastTrigger || toggles[0] || null;
+        if (targetToggle && typeof targetToggle.focus === 'function') {
+          targetToggle.focus();
+        }
+      }
+    }
+
+    function show(triggerEl) {
+      if (isVisible()) return false;
+      if (!acquireLock()) return false;
+      if (triggerEl) {
+        lastTrigger = triggerEl;
+      }
+      body.classList.add('is-menu-visible');
+      setOpenState(true, false);
+      return true;
+    }
+
+    function hide(restoreFocus, options) {
+      if (!isVisible()) return false;
+      var force = Boolean(options && options.force);
+      if (force) {
+        clearLock();
+      } else if (!acquireLock()) {
+        return false;
+      }
+      body.classList.remove('is-menu-visible');
+      setOpenState(false, Boolean(restoreFocus));
+      return true;
+    }
+
+    function toggle(triggerEl) {
+      if (isVisible()) {
+        return hide(true);
+      }
+      return show(triggerEl);
+    }
+
+    // Initialize closed accessibility state cleanly.
+    menu.inert = true;
+    menu.setAttribute('aria-hidden', 'true');
+    toggles.forEach(function (toggleEl) {
+      toggleEl.setAttribute('aria-expanded', 'false');
+    });
+
+    menuInner.addEventListener('click', function (event) {
+      if (event && typeof event.stopPropagation === 'function') {
+        event.stopPropagation();
+      }
+      var anchor = findClosestAnchor(event ? event.target : null, menuInner);
+      if (!anchor) return;
+      if (isModifiedClick(event)) return;
+      hide(false, { force: true });
+    });
+
+    closeBtn.addEventListener('click', function (event) {
+      if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      hide(true, { force: true });
+    });
+
+    menu.addEventListener('click', function (event) {
+      if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+      hide(true);
+    });
+
+    body.addEventListener('click', function (event) {
+      var trigger = findClosestToggle(event ? event.target : null, body);
+      if (trigger) {
+        if (event && typeof event.stopPropagation === 'function') event.stopPropagation();
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        toggle(trigger);
+        return;
+      }
+      hide(false);
+    });
+
+    var keydownTarget = typeof doc.addEventListener === 'function' ? doc : body;
+    keydownTarget.addEventListener('keydown', function (event) {
+      if (!isVisible()) return;
+      var key = event ? event.key : '';
+      var keyCode = event ? event.keyCode : 0;
+
+      if (key === 'Escape' || key === 'Esc' || keyCode === 27) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        hide(true, { force: true });
+        return;
+      }
+
+      if (key === 'Tab' || keyCode === 9) {
+        var focusable = getFocusableElements(menu, win);
+        if (focusable.length === 0) return;
+        var firstEl = focusable[0];
+        var lastEl = focusable[focusable.length - 1];
+        var activeEl = doc.activeElement || null;
+        var insideMenu = typeof menu.contains === 'function' ? menu.contains(activeEl) : false;
+
+        if (event.shiftKey && (activeEl === firstEl || !insideMenu)) {
+          if (typeof event.preventDefault === 'function') event.preventDefault();
+          if (typeof lastEl.focus === 'function') lastEl.focus();
+        } else if (!event.shiftKey && (activeEl === lastEl || !insideMenu)) {
+          if (typeof event.preventDefault === 'function') event.preventDefault();
+          if (typeof firstEl.focus === 'function') firstEl.focus();
+        }
+      }
+    });
+
+    return {
+      menu: menu,
+      menuInner: menuInner,
+      closeButton: closeBtn,
+      show: show,
+      hide: hide,
+      toggle: toggle,
+      isVisible: isVisible
+    };
+  }
+
+  function initMain(env) {
+    var win = (env && env.window) || (typeof window !== 'undefined' ? window : null);
+    var doc = (env && env.document) || (win && win.document) || (typeof document !== 'undefined' ? document : null);
+    if (!doc) return null;
+
+    var header = doc.getElementById ? doc.getElementById('header') : null;
+    var banner = doc.getElementById ? doc.getElementById('banner') : null;
+
+    var tileCount = applyTileImagePositions(doc);
+    var spotlightCount = hideSelfReferentialSpotlights(doc);
+    var scrolly = initSmoothScroll(doc, win, header);
+    var headerReveal = initHeaderReveal(doc, win, header, banner);
+    var parallax = initBannerParallax(win, banner);
+    var menu = initMenu(doc, win, env || {});
+
+    return {
+      tileImagePositionsApplied: tileCount,
+      selfSpotlightsHidden: spotlightCount,
+      scrolly: scrolly,
+      headerReveal: headerReveal,
+      parallax: parallax,
+      menu: menu
+    };
+  }
+
+  var api = {
+    applyTileImagePositions: applyTileImagePositions,
+    hideSelfReferentialSpotlights: hideSelfReferentialSpotlights,
+    initSmoothScroll: initSmoothScroll,
+    initHeaderReveal: initHeaderReveal,
+    initBannerParallax: initBannerParallax,
+    initMenu: initMenu,
+    initMain: initMain
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    root.SECQUOIAMain = api;
+    if (typeof document !== 'undefined') {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { initMain(); });
+      } else {
+        initMain();
+      }
+    }
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

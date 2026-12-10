@@ -15,30 +15,6 @@ banner_color: style1
     <h2>David E. Bernal Neira</h2>
   </header>
 
-<style>
-.profile-image {
-  float: left;
-  width: 25%;
-  height: auto;
-  margin: 0 20px 10px 0;
-  border-radius: 5px;
-}
-
-.profile-intro::after {
-  display: block;
-  clear: both;
-  content: "";
-}
-
-@media screen and (max-width: 736px) {
-  .profile-image {
-    float: none;
-    width: min(100%, 18rem);
-    margin: 0 auto 1.5rem;
-  }
-}
-</style>
-
 <div class="main-content">
   <div class="profile-intro">
     <img src="{% link assets/images/profile.webp %}" alt="David E. Bernal Neira" width="1920" height="1283" decoding="async" class="profile-image">
