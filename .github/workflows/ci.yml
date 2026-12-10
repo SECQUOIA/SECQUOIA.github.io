@@ -176,6 +176,12 @@ jobs:
         run: bash scripts/check_webp_equivalents.sh
         continue-on-error: false
 
+      - name: Test member portrait WebP/metadata/size invariants
+        run: bundle exec ruby test/member_portraits_test.rb _site
+
+      - name: Test asset hygiene, hero banner, Service Worker, and link-checker auto-close
+        run: bundle exec ruby test/asset_hygiene_and_sw_test.rb . _site
+
       - name: Image usage summary
         if: success()
         run: |

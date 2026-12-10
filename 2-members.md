@@ -395,7 +395,7 @@ banner_color: style2
 <section id="mohamed-mazhar-laljee" class="spotlights">
  <section>
   <span class="image">
-   <img src="assets/images/members/MohamedMazharLaljee.webp" alt="Mohamed Mazhar Laljee" width="2952" height="3344" loading="lazy" decoding="async" data-position="center center" />
+   <img src="assets/images/members/MohamedMazharLaljee.webp" alt="Mohamed Mazhar Laljee" width="600" height="680" loading="lazy" decoding="async" data-position="center center" />
   </span>
   <div class="content">
    <div class="inner">
@@ -490,7 +490,7 @@ banner_color: style2
 <section id="rohan-patel" class="spotlights">
  <section>
   <span class="image">
-    <img src="assets/images/members/RohanPatel.webp" alt="Rohan Patel" width="1563" height="1998" loading="lazy" decoding="async" data-position="center center" />
+    <img src="assets/images/members/RohanPatel.webp" alt="Rohan Patel" width="600" height="767" loading="lazy" decoding="async" data-position="center center" />
   </span>
   <div class="content">
    <div class="inner">
