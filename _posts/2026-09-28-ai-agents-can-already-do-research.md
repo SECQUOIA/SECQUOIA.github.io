@@ -13,11 +13,10 @@ date: 2026-09-28 08:00:00 -0400
 permalink: /ai-agents-can-already-do-research/
 lang: en
 translation_key: ai-agents-research
+article_styles: true
+mathjax: true
+reference_previews: true
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *What happened when we tried it ourselves, and why our institutions are not ready*
 

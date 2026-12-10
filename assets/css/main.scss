@@ -94,5 +94,34 @@
   background-color: #191a1b;
 }
 
+.math {
+  overflow-x: auto;
+}
+
+.pdf-viewer-frame {
+  margin: 1.5em 0;
+}
+
+.pdf-viewer {
+  display: block;
+  width: 100%;
+  height: 80vh;
+  min-height: 480px;
+  border: 1px solid var(--border, #625e55);
+  border-radius: 4px;
+
+  > p {
+    margin: 0;
+    padding: 1.25rem;
+  }
+}
+
+@media screen and (max-width: 736px) {
+  .pdf-viewer {
+    height: 60vh;
+    min-height: 360px;
+  }
+}
+
 // Runtime light/dark palettes and shared controls.
 @import 'base/themes';
