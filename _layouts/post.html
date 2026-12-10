@@ -22,33 +22,41 @@
 				<header class="major">
 					<h1>{{ page.title }}</h1>
 				</header>
-				{%- capture post_reading_time -%}{% include reading-time.html content=content lang=page.lang %}{%- endcapture -%}
-				{%- assign post_reading_time = post_reading_time | strip -%}
-				{%- if page.translation_key == nil -%}
-					{%- capture post_kind -%}{% include post-kind.html kind=page.kind %}{%- endcapture -%}
-					{%- assign post_kind = post_kind | strip -%}
-					{%- capture post_kind_label -%}{% include post-kind-label.html kind=post_kind lang=page.lang %}{%- endcapture -%}
-					{%- assign post_kind_label = post_kind_label | strip -%}
-					{%- capture post_authors_joined -%}{% include author-names.html author=page.author %}{%- endcapture -%}
-					{%- assign post_authors_joined = post_authors_joined | strip -%}
+				{%- assign show_post_aids = false -%}
+				{%- unless page.url == '/404.html' -%}
+					{%- if page.collection == 'posts' or page.translation_key or page.date -%}
+						{%- assign show_post_aids = true -%}
+					{%- endif -%}
+				{%- endunless -%}
+				{%- if show_post_aids -%}
+					{%- capture post_reading_time -%}{% include reading-time.html content=content lang=page.lang %}{%- endcapture -%}
+					{%- assign post_reading_time = post_reading_time | strip -%}
+					{%- if page.translation_key == nil -%}
+						{%- capture post_kind -%}{% include post-kind.html kind=page.kind %}{%- endcapture -%}
+						{%- assign post_kind = post_kind | strip -%}
+						{%- capture post_kind_label -%}{% include post-kind-label.html kind=post_kind lang=page.lang %}{%- endcapture -%}
+						{%- assign post_kind_label = post_kind_label | strip -%}
+						{%- capture post_authors_joined -%}{% include author-names.html author=page.author %}{%- endcapture -%}
+						{%- assign post_authors_joined = post_authors_joined | strip -%}
 				<div class="post-meta">
 					<span class="post-kind-badge post-kind-badge--{{ post_kind }}">{{ post_kind_label }}</span>
-					{%- if page.date %}
+					{% if page.date %}
 					<time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %-d, %Y" }}</time>
-					{%- endif %}
-					{%- if post_authors_joined != "" %}
+					{% endif %}
+					{% if post_authors_joined != "" %}
 					<span class="post-meta__sep" aria-hidden="true">&middot;</span>
 					<span class="post-meta__authors">{{ post_authors_joined | split: "|||" | join: ", " }}</span>
-					{%- endif %}
+					{% endif %}
 					<span class="post-meta__sep" aria-hidden="true">&middot;</span>
 					<span class="post-reading-time">{{ post_reading_time }}</span>
 				</div>
-				{%- else -%}
+					{%- else -%}
 				<p class="post-meta post-meta--reading-time">
 					<span class="post-reading-time">{{ post_reading_time }}</span>
 				</p>
+					{%- endif -%}
+					{% include post-toc.html html=content lang=page.lang toc=page.toc %}
 				{%- endif -%}
-				{% include post-toc.html html=content lang=page.lang toc=page.toc %}
 				{{ content }}
 				{% unless content contains '/3-news.html' or page.url == '/404.html' %}
 				<ul class="actions">

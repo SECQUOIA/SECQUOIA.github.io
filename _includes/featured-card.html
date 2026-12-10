@@ -10,32 +10,32 @@
   {%- assign card_versions = site.data.article_languages[card_post.translation_key] -%}
 {%- endif -%}
 <article class="home-highlight-card" data-kind="{{ card_kind }}">
-  {%- if card_post.image -%}
+  {% if card_post.image %}
   <div class="home-highlight-card__media">
     <img src="{{ card_post.image | relative_url }}" alt="" loading="lazy" decoding="async" />
   </div>
-  {%- endif -%}
+  {% endif %}
   <div class="home-highlight-card__body">
     <div class="home-highlight-card__meta">
       <span class="post-kind-badge post-kind-badge--{{ card_kind }}">{{ card_kind_label }}</span>
-      {%- if card_post.date -%}
+      {% if card_post.date %}
       <time class="home-highlight-card__date" datetime="{{ card_post.date | date_to_xmlschema }}">{{ card_post.date | date: "%B %-d, %Y" }}</time>
-      {%- endif -%}
+      {% endif %}
       <span class="home-highlight-card__reading-time">{{ card_reading_time }}</span>
     </div>
     <h3 class="home-highlight-card__title">
-      <a href="{{ card_post.url | relative_url }}" class="home-highlight-card__link">{{ card_post.title | escape }}</a>
+      <a href="{{ card_post.url | relative_url }}" class="home-highlight-card__link">{{ card_post.title | escape_once }}</a>
     </h3>
-    {%- if card_post.description -%}
-    <p class="home-highlight-card__desc">{{ card_post.description | escape }}</p>
-    {%- endif -%}
-    {%- if card_versions -%}
+    {% if card_post.description %}
+    <p class="home-highlight-card__desc">{{ card_post.description | escape_once }}</p>
+    {% endif %}
+    {% if card_versions %}
     <div class="home-highlight-card__langs">
       <span class="home-highlight-card__langs-label">Languages:</span>
-      {%- for version in card_versions -%}
-      <a href="{{ version.url | relative_url }}" class="post-lang-pill" lang="{{ version.lang }}" hreflang="{{ version.lang }}">{{ version.label }}</a>
-      {%- endfor -%}
+      {% for version in card_versions %}
+      <a href="{{ version.url | relative_url }}" class="post-lang-pill" lang="{{ version.lang }}" hreflang="{{ version.lang }}" aria-label="{{ version.label }} — {{ card_post.title | escape_once }}">{{ version.label }}</a>
+      {% endfor %}
     </div>
-    {%- endif -%}
+    {% endif %}
   </div>
 </article>

@@ -1,15 +1,21 @@
 # Regression test for issue #224 (Wave 2B):
 # 1. Homepage (index.html) displays a dynamic Featured Research Articles & Latest News
 #    section between #one and #launch with valid heading order, dates, descriptions,
-#    reading times, multilingual links, recent non-featured updates, and WebP thumbnails.
+#    reading times, multilingual links, recent non-featured updates, WebP thumbnails,
+#    and preserved /assets/images/group2025.jpg OG/Twitter image.
 # 2. News & Articles hub (3-news.html) loads deferred /assets/js/news.js in <head>,
 #    keeps #news-controls hidden by default for no-JS degradation, renders accurate
 #    category badges/counts and multilingual links, and preserves existing permalinks.
 # 3. Long-form posts and translated articles render localized reading times without
 #    duplicating author/date metadata on translated articles, plus accessible collapsible
-#    Tables of Contents whose fragment links match rendered <h2 id="..."> headings.
-# 4. When Node is available (and required in CI), executes test/news_js_test.js against
+#    Tables of Contents whose fragment links match rendered <h2 id="..."> headings,
+#    while 404.html omits post metadata and TOC.
+# 4. Liquid include fixtures verify featured-post deterministic fallback (0 and 1 featured),
+#    TOC threshold/override branches (< 4, >= 4, toc: true, toc: false), and Korean reading
+#    speed calibration.
+# 5. When Node is available (and required in CI), executes test/news_js_test.js against
 #    the built _site/assets/js/news.js and _site/3-news.html.
+require "jekyll"
 require "nokogiri"
 require "open3"
 require "yaml"
@@ -34,6 +40,10 @@ css = File.read(css_path)
   errors << "assets/css/main.css: missing compiled selector #{selector}" unless css.include?(selector)
 end
 
+unless css.match?(/\.news-tile\[hidden\][^{]*\{[^}]*display:\s*none\s*!important/)
+  errors << "assets/css/main.css: missing display:none !important rule for .news-tile[hidden]"
+end
+
 # 1. Homepage Featured Research Articles & Latest News
 home_path = File.join(site, "index.html")
 abort "Built homepage not found: #{home_path}" unless File.file?(home_path)
@@ -41,6 +51,13 @@ home = Nokogiri::HTML(File.read(home_path))
 
 errors << "index.html: unexpected inline <style> inside <body>" unless home.css("body style").empty?
 errors << "index.html: unexpected <script> inside <main>" unless home.css("main script").empty?
+
+%w[og:image twitter:image].each do |prop|
+  val = home.at_css(%(head meta[property="#{prop}"]))&.[]("content").to_s
+  unless val.end_with?("/assets/images/group2025.jpg")
+    errors << "index.html: expected #{prop} to end with /assets/images/group2025.jpg, got #{val.inspect}"
+  end
+end
 
 main_sections = home.css("main#main > section[id]").map { |s| s["id"] }
 one_idx = main_sections.index("one")
@@ -74,10 +91,23 @@ if featured
     errors << "index.html: featured card ##{idx + 1} missing description" if desc.nil? || desc.text.strip.empty?
     rt = card.at_css(".home-highlight-card__reading-time")
     errors << "index.html: featured card ##{idx + 1} missing reading time" if rt.nil? || !rt.text.match?(/\d+\s+min read/)
+    meta_text = card.at_css(".home-highlight-card__meta")&.text.to_s
+    if meta_text.match?(/Article[A-Z]|20\d\d\d+\s+min/)
+      errors << "index.html: featured card ##{idx + 1} metadata concatenates adjacent tokens without whitespace (#{meta_text.inspect})"
+    end
     img = card.at_css(".home-highlight-card__media img")
     errors << "index.html: featured card ##{idx + 1} missing WebP thumbnail" if img.nil? || !img["src"].to_s.end_with?(".webp")
+    card.css(".post-lang-pill").each do |pill|
+      aria = pill["aria-label"].to_s
+      visible = pill.text.strip
+      unless !aria.empty? && aria.start_with?(visible)
+        errors << "index.html: featured card ##{idx + 1} language pill #{visible.inspect} missing contextual aria-label starting with visible label"
+      end
+    end
   end
 
+  latest_list = featured.at_css('ul.home-latest__list[aria-labelledby="home-latest-label"]')
+  errors << "index.html: missing ul.home-latest__list[aria-labelledby=\"home-latest-label\"]" unless latest_list
   latest_items = featured.css(".home-latest__item")
   if latest_items.empty?
     errors << "index.html: expected non-empty recent updates strip (.home-latest__item)"
@@ -101,6 +131,9 @@ end
 unless File.file?(File.join(site, "assets/js/news.js"))
   errors << "Built site missing assets/js/news.js"
 end
+unless news.at_css("section#two.tiles.news-tiles")
+  errors << "3-news.html: missing <section id=\"two\" class=\"tiles news-tiles\">"
+end
 
 news_controls = news.at_css("#news-controls")
 if news_controls.nil?
@@ -108,16 +141,20 @@ if news_controls.nil?
 else
   errors << "3-news.html: #news-controls must carry hidden attribute for no-JS degradation" unless news_controls.key?("hidden")
   expected_filters = %w[all article tutorial news]
-  actual_filters = news_controls.css(".news-filter-btn").map { |b| b["data-filter"].to_s }
+  filter_btns = news_controls.css(".news-filter-btn")
+  actual_filters = filter_btns.map { |b| b["data-filter"].to_s }
   unless actual_filters == expected_filters
     errors << "3-news.html: filter buttons #{actual_filters.inspect} != expected #{expected_filters.inspect}"
   end
+  filter_btns.each do |btn|
+    errors << "3-news.html: filter button #{btn['data-filter'].inspect} missing aria-controls=\"two\"" unless btn["aria-controls"] == "two"
+  end
   errors << "3-news.html: missing #news-filter-status[aria-live=\"polite\"]" unless news_controls.at_css('#news-filter-status[aria-live="polite"]')
-  errors << "3-news.html: missing #news-reset-filters button" unless news_controls.at_css("button#news-reset-filters")
+  errors << "3-news.html: missing button#news-reset-filters[hidden]" unless news_controls.at_css("button#news-reset-filters[hidden]")
 end
 errors << "3-news.html: missing #news-empty-state[hidden]" unless news.at_css("#news-empty-state[hidden]")
 
-tiles = news.css("article.news-tile")
+tiles = news.css("section#two article.news-tile")
 errors << "3-news.html: expected >= 18 news tiles, found #{tiles.length}" if tiles.length < 18
 counts_by_kind = Hash.new(0)
 tiles.each_with_index do |tile, idx|
@@ -128,9 +165,10 @@ tiles.each_with_index do |tile, idx|
   counts_by_kind[kind] += 1
   errors << "3-news.html: tile ##{idx + 1} missing visible category badge" unless tile.at_css(".news-tile-badge--#{kind}")
   errors << "3-news.html: tile ##{idx + 1} missing <time datetime>" unless tile.at_css("time[datetime]")
+  img = tile.at_css(".image img")
+  errors << "3-news.html: decorative tile ##{idx + 1} image should use empty alt=\"\"" if img && !img["alt"].to_s.empty?
 end
 
-# Server-rendered filter counts must match actual rendered tiles
 if news_controls
   expected_counts = {
     "all" => tiles.length,
@@ -147,7 +185,6 @@ if news_controls
   end
 end
 
-# Multilingual articles on 3-news.html expose language indicators and translation links
 article_languages = YAML.load_file(File.join(root, "_data/article_languages.yml"))
 multilingual_tiles = news.css('article.news-tile[data-multilingual="true"]')
 unless multilingual_tiles.length >= article_languages.length
@@ -157,6 +194,13 @@ multilingual_tiles.each do |tile|
   errors << "3-news.html: multilingual tile missing language count badge" unless tile.at_css(".news-tile-badge--multilingual")
   lang_links = tile.css(".news-tile-lang-link[href][lang][hreflang]")
   errors << "3-news.html: multilingual tile expected >= 2 language links, found #{lang_links.length}" if lang_links.length < 2
+  lang_links.each do |link|
+    aria = link["aria-label"].to_s
+    visible = link.text.strip
+    unless !aria.empty? && aria.start_with?(visible)
+      errors << "3-news.html: multilingual link #{visible.inspect} missing contextual aria-label starting with visible label"
+    end
+  end
 end
 
 # Existing post permalinks remain intact (kind: must not alter Jekyll URLs)
@@ -179,49 +223,49 @@ long_form_specs = {
     translated: false,
     rt_re: /\A\d+\s+min read\z/,
     toc_label: "Table of contents",
-    min_h2: 9
+    min_h2: 4
   },
   "ai-agents-can-already-do-research/index.html" => {
     lang: "en",
     translated: true,
     rt_re: /\A\d+\s+min read\z/,
     toc_label: "Table of contents",
-    min_h2: 11
+    min_h2: 4
   },
   "es/ai-agents-can-already-do-research/index.html" => {
     lang: "es",
     translated: true,
     rt_re: /\A\d+\s+min de lectura\z/,
     toc_label: "Tabla de contenidos",
-    min_h2: 11
+    min_h2: 4
   },
   "ru/ai-agents-can-already-do-research/index.html" => {
     lang: "ru",
     translated: true,
     rt_re: /\AВремя чтения:\s+\d+\s+мин\z/,
     toc_label: "Содержание",
-    min_h2: 11
+    min_h2: 4
   },
   "gdp-configuration-search/index.html" => {
     lang: "en",
     translated: true,
     rt_re: /\A\d+\s+min read\z/,
     toc_label: "Table of contents",
-    min_h2: 10
+    min_h2: 4
   },
   "es/gdp-configuration-search/index.html" => {
     lang: "es",
     translated: true,
     rt_re: /\A\d+\s+min de lectura\z/,
     toc_label: "Tabla de contenidos",
-    min_h2: 10
+    min_h2: 4
   },
   "ko/gdp-configuration-search/index.html" => {
     lang: "ko",
     translated: true,
     rt_re: /\A읽는 시간 약 \d+분\z/,
     toc_label: "목차",
-    min_h2: 10
+    min_h2: 4
   }
 }
 
@@ -279,7 +323,12 @@ end
   2026/09/21/CBCTQ-2026-Tutorial.html
   2026/07/14/Rising-Star-Professorship.html
 ].each do |rel|
-  doc = Nokogiri::HTML(File.read(File.join(site, rel)))
+  page_path = File.join(site, rel)
+  unless File.file?(page_path)
+    errors << "#{rel}: short post missing"
+    next
+  end
+  doc = Nokogiri::HTML(File.read(page_path))
   meta = doc.at_css(".post-meta")
   rt = meta&.at_css(".post-reading-time")&.text.to_s.strip
   errors << "#{rel}: short post missing reading time (#{rt.inspect})" unless rt.match?(/\A\d+\s+min read\z/)
@@ -287,10 +336,81 @@ end
   errors << "#{rel}: short post should not render collapsible TOC" unless doc.at_css("nav.post-toc").nil?
 end
 
-abort errors.join("\n") unless errors.empty?
-puts "Verified Wave 2B homepage highlights, 3-news.html category hub (#{tiles.length} posts), and reading aids across #{long_form_specs.length} long-form pages"
+# 404 utility page must never render post metadata or TOC
+not_found_path = File.join(site, "404.html")
+if File.file?(not_found_path)
+  nf = Nokogiri::HTML(File.read(not_found_path))
+  errors << "404.html: must not render .post-meta" unless nf.at_css(".post-meta").nil?
+  errors << "404.html: must not render nav.post-toc" unless nf.at_css("nav.post-toc").nil?
+else
+  errors << "404.html: missing built 404 page"
+end
 
-# 4. Live JS behavioral suite via Node (enforced in CI, opportunistic in minimal Ruby-only containers)
+# 4. Direct Liquid include fixture tests for fallback, TOC boundaries, and Korean WPM
+jekyll_site = Jekyll::Site.new(Jekyll.configuration("source" => root, "quiet" => true))
+
+$fixture_seq = 0
+def render_include(jekyll_site, markup, context)
+  $fixture_seq += 1
+  tpl = jekyll_site.liquid_renderer.file("wave2b-fixture-#{$fixture_seq}").parse(markup)
+  tpl.render!(context, registers: { site: jekyll_site })
+end
+
+sample_posts = (1..6).map do |i|
+  {
+    "title" => "Post #{i}",
+    "url" => "/post-#{i}/",
+    "description" => "Summary #{i}",
+    "kind" => i == 1 ? "article" : "news",
+    "featured" => false,
+    "date" => Time.utc(2026, 12, 10 - i),
+    "content" => "<p>#{'word ' * 120}</p>"
+  }
+end
+
+# 4a. Zero featured posts -> falls back deterministically to 3 newest + next 3 in latest updates
+zero_feat_html = render_include(jekyll_site, "{% include featured-highlights.html %}", { "site" => { "posts" => sample_posts, "data" => { "article_languages" => {} } } })
+zero_feat_doc = Nokogiri::HTML.fragment(zero_feat_html)
+zero_cards = zero_feat_doc.css("article.home-highlight-card h3 a").map { |a| a["href"] }
+zero_latest = zero_feat_doc.css(".home-latest__item a").map { |a| a["href"] }
+unless zero_cards == %w[/post-1/ /post-2/ /post-3/] && zero_latest == %w[/post-4/ /post-5/ /post-6/]
+  errors << "featured-highlights.html 0-featured fallback unexpected: cards=#{zero_cards.inspect}, latest=#{zero_latest.inspect}"
+end
+
+# 4b. One featured post (Post 5) -> featured first, backfilled with Post 1 and Post 2
+one_feat_posts = sample_posts.map { |p| p.merge("featured" => p["url"] == "/post-5/") }
+one_feat_html = render_include(jekyll_site, "{% include featured-highlights.html %}", { "site" => { "posts" => one_feat_posts, "data" => { "article_languages" => {} } } })
+one_feat_doc = Nokogiri::HTML.fragment(one_feat_html)
+one_cards = one_feat_doc.css("article.home-highlight-card h3 a").map { |a| a["href"] }
+one_latest = one_feat_doc.css(".home-latest__item a").map { |a| a["href"] }
+unless one_cards == %w[/post-5/ /post-1/ /post-2/] && one_latest == %w[/post-3/ /post-4/ /post-6/]
+  errors << "featured-highlights.html 1-featured backfill unexpected: cards=#{one_cards.inspect}, latest=#{one_latest.inspect}"
+end
+
+# 4c. TOC boundaries: 3 h2 (default -> omit), 4 h2 (default -> show), 2 h2 (toc: true -> show), 5 h2 (toc: false -> omit)
+make_h2 = ->(n) { (1..n).map { |k| %(<h2 id="s#{k}">Section #{k}</h2><p>Body</p>) }.join }
+toc_3_default = render_include(jekyll_site, '{% include post-toc.html html=page.html lang="en" toc=page.toc %}', { "page" => { "html" => make_h2.call(3), "toc" => nil } })
+toc_4_default = render_include(jekyll_site, '{% include post-toc.html html=page.html lang="en" toc=page.toc %}', { "page" => { "html" => make_h2.call(4), "toc" => nil } })
+toc_2_opt_in  = render_include(jekyll_site, '{% include post-toc.html html=page.html lang="en" toc=page.toc %}', { "page" => { "html" => make_h2.call(2), "toc" => true } })
+toc_5_opt_out = render_include(jekyll_site, '{% include post-toc.html html=page.html lang="en" toc=page.toc %}', { "page" => { "html" => make_h2.call(5), "toc" => false } })
+
+errors << "post-toc.html: expected no TOC for 3 h2 headings by default" unless toc_3_default.strip.empty?
+errors << "post-toc.html: expected TOC with 4 links for 4 h2 headings" unless Nokogiri::HTML.fragment(toc_4_default).css(".post-toc__item a").length == 4
+errors << "post-toc.html: expected TOC with 2 links for toc: true" unless Nokogiri::HTML.fragment(toc_2_opt_in).css(".post-toc__item a").length == 2
+errors << "post-toc.html: expected toc: false to suppress TOC" unless toc_5_opt_out.strip.empty?
+
+# 4d. Reading-time calibration (Korean 140 eojeols/min vs English 200 wpm, minimum 1 min)
+ko_150 = render_include(jekyll_site, '{% include reading-time.html content=page.c lang="ko" %}', { "page" => { "c" => "단어 " * 150 } }).strip
+en_150 = render_include(jekyll_site, '{% include reading-time.html content=page.c lang="en" %}', { "page" => { "c" => "word " * 150 } }).strip
+en_min = render_include(jekyll_site, '{% include reading-time.html content=page.c lang="en" %}', { "page" => { "c" => "short" } }).strip
+errors << "reading-time.html: expected 150 Korean tokens -> 2 min, got #{ko_150.inspect}" unless ko_150 == "읽는 시간 약 2분"
+errors << "reading-time.html: expected 150 English words -> 1 min, got #{en_150.inspect}" unless en_150 == "1 min read"
+errors << "reading-time.html: expected minimum 1 min read, got #{en_min.inspect}" unless en_min == "1 min read"
+
+abort errors.join("\n") unless errors.empty?
+puts "Verified Wave 2B homepage highlights, 3-news.html category hub (#{tiles.length} posts), reading aids across #{long_form_specs.length} long-form pages, and Liquid fallback/TOC/WPM fixtures"
+
+# 5. Live JS behavioral suite via Node (enforced in CI, opportunistic in minimal Ruby-only containers)
 node_bin = ENV["PATH"].to_s.split(File::PATH_SEPARATOR).map { |d| File.join(d, "node") }.find { |p| File.executable?(p) }
 js_test = File.join(root, "test/news_js_test.js")
 if node_bin

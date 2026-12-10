@@ -5,6 +5,10 @@
 
   > .inner > header.major {
     margin-bottom: 1.75rem;
+
+    > :first-child {
+      max-width: 100%;
+    }
   }
 }
 
@@ -26,7 +30,10 @@
 
   &:hover {
     border-color: var(--highlight);
-    transform: translateY(-2px);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-2px);
+    }
   }
 
   &:focus-within {
@@ -129,11 +136,13 @@
 }
 
 .post-lang-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
   font-size: 0.74rem;
   font-weight: 600;
   line-height: 1.35;
-  padding: 0.14rem 0.5rem;
+  padding: 0.18rem 0.52rem;
   border-radius: 4px;
   border: 1px solid var(--border);
   border-bottom: 1px solid var(--border) !important;

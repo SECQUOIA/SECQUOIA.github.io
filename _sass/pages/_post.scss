@@ -119,16 +119,16 @@
 .post-toc__list {
   margin: 0;
   padding: 0.85rem 1.25rem 0.95rem 2.25rem;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem 1.5rem;
+  columns: 2;
+  column-gap: 1.75rem;
   font-size: 0.88rem;
   line-height: 1.45;
 }
 
 .post-toc__item {
-  margin: 0;
+  margin: 0 0 0.4rem;
   padding: 0;
+  break-inside: avoid;
 
   a {
     color: var(--link);
@@ -144,7 +144,13 @@
 
 @media screen and (max-width: 736px) {
   .post-toc__list {
-    grid-template-columns: 1fr;
+    columns: 1;
     padding: 0.75rem 1rem 0.85rem 2rem;
+  }
+}
+
+@media print {
+  .post-toc {
+    display: none !important;
   }
 }

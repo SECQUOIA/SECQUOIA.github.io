@@ -106,10 +106,16 @@ function matches(el, sel) {
   if (sel === '.news-filter-count') return el.classList.contains('news-filter-count');
   if (sel === '.news-tile') return el.classList.contains('news-tile');
   if (sel === '.news-tile:not([hidden])') return el.classList.contains('news-tile') && !el.hidden;
-  return false;
+  throw new Error(`Unsupported mock selector in test/news_js_test.js: ${sel}`);
 }
 
 function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) {
+  assert.match(
+    newsHtml,
+    /<section\b[^>]*\bid="two"[^>]*\bclass="[^"]*\bnews-tiles\b/,
+    'Built 3-news.html must render <section id="two" class="... news-tiles ...">'
+  );
+
   const root = createElement('body');
   const byId = {};
   const register = (el) => {
@@ -262,7 +268,7 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.equal(env.replaceCalls.length, 1);
   assert.equal(env.replaceCalls[0], '/3-news.html?category=tutorial&utm_source=home#two');
 
-  // Browser Back (popstate) restores news category without emitting another replaceState
+  // External/hash-entry popstate syncs category without emitting another replaceState
   env.win.location.search = '?category=news&utm_source=home';
   env.win.location.hash = '';
   env.win.dispatchEvent('popstate');

@@ -42,10 +42,10 @@
         {%- assign post_kind_label = post_kind_label | strip -%}
         <li class="home-latest__item" data-kind="{{ post_kind }}">
           <span class="post-kind-badge post-kind-badge--{{ post_kind }}">{{ post_kind_label }}</span>
-          <a href="{{ post.url | relative_url }}" class="home-latest__link">{{ post.title | escape }}</a>
-          {%- if post.date -%}
+          <a href="{{ post.url | relative_url }}" class="home-latest__link">{{ post.title | escape_once }}</a>
+          {% if post.date %}
           <time class="home-latest__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-          {%- endif -%}
+          {% endif %}
         </li>
       {%- endunless -%}
     {%- endif -%}
@@ -63,8 +63,8 @@
     </div>
     {%- if latest_count > 0 -%}
     <div class="home-latest">
-      <p class="home-latest__label">More recent updates</p>
-      <ul class="home-latest__list">
+      <p class="home-latest__label" id="home-latest-label">More recent updates</p>
+      <ul class="home-latest__list" aria-labelledby="home-latest-label">
         {{ latest_items_html }}
       </ul>
     </div>
