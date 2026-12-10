@@ -125,3 +125,7 @@
 
 // Runtime light/dark palettes and shared controls.
 @import 'base/themes';
+
+// Page-specific layouts and controls.
+@import 'pages/publications';
+@import 'pages/members';

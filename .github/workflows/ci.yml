@@ -86,6 +86,12 @@ jobs:
       - name: Test publication links
         run: bundle exec ruby test/publication_links_test.rb
 
+      - name: Test publications UX, URL sync, and BibTeX export
+        run: bundle exec ruby test/publications_ux_test.rb _site
+
+      - name: Test data-driven members directory and publication cross-links
+        run: bundle exec ruby test/members_data_test.rb _site
+
       # Validate site can be packaged for GitHub Pages (dry-run deployment test)
       - name: Validate Pages artifact structure
         run: |
