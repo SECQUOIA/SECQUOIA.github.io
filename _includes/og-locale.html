@@ -1,0 +1,13 @@
+{%- assign raw_lang = include.lang | default: 'en' | downcase | strip -%}
+{%- case raw_lang -%}
+{%- when 'en' -%}en_US
+{%- when 'es' -%}es_ES
+{%- when 'ru' -%}ru_RU
+{%- when 'ko' -%}ko_KR
+{%- when 'pt' -%}pt_BR
+{%- when 'fr' -%}fr_FR
+{%- when 'de' -%}de_DE
+{%- when 'zh' -%}zh_CN
+{%- when 'ja' -%}ja_JP
+{%- else -%}{{ raw_lang }}
+{%- endcase -%}

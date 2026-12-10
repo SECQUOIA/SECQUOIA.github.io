@@ -15,11 +15,10 @@ lang: es
 translation_key: ai-agents-research
 nav-menu: false
 show_tile: false
+article_styles: true
+mathjax: true
+reference_previews: true
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *Qué pasó cuando lo intentamos nosotros mismos y por qué nuestras instituciones no están preparadas*
 

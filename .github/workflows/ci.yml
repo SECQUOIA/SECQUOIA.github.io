@@ -110,6 +110,12 @@ jobs:
       - name: Test WCAG 2.2 AA accessibility invariants
         run: bundle exec ruby test/accessibility_test.rb
 
+      - name: Test SEO metadata, head assets, and Atom feed
+        run: bundle exec ruby test/seo_metadata_test.rb _site
+
+      - name: Test native CV PDF embed
+        run: bundle exec ruby test/pdf_embed_test.rb _site
+
       # Check for broken internal links, images, and scripts using html-proofer
       - name: Test internal links
         id: linkcheck

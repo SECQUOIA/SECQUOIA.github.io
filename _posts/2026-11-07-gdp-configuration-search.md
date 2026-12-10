@@ -13,10 +13,9 @@ date: 2026-11-07 08:00:00 -0500
 permalink: /gdp-configuration-search/
 lang: en
 translation_key: gdp-configuration-search
+article_styles: true
+reference_previews: true
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *Using derivative-free optimization to compare equipment choices in process models and simulators*
 

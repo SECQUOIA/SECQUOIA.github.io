@@ -1,0 +1,57 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title | xml_escape }}{% if site.subtitle %} — {{ site.subtitle | xml_escape }}{% endif %}</title>
+  <subtitle>{{ site.description | strip_html | strip_newlines | xml_escape }}</subtitle>
+  <link href="{{ '/feed.xml' | absolute_url }}" rel="self" type="application/atom+xml" />
+  <link href="{{ '/' | absolute_url }}" rel="alternate" type="text/html" />
+  <id>{{ '/' | absolute_url }}</id>
+  {% assign latest_post = site.posts | first %}
+  <updated>{% if latest_post %}{{ latest_post.date | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
+  <author>
+    <name>{{ site.author | default: site.title | xml_escape }}</name>
+  </author>
+  {% for post in site.posts %}
+  <entry>
+    <title>{{ post.title | xml_escape }}</title>
+    <link href="{{ post.url | absolute_url }}" rel="alternate" type="text/html" title="{{ post.title | xml_escape }}" />
+    <id>{{ post.url | absolute_url }}</id>
+    <published>{{ post.date | date_to_xmlschema }}</published>
+    <updated>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</updated>
+    {%- assign post_authors = "" | split: "" -%}
+    {%- if post.author -%}
+      {%- if post.author.first -%}
+        {%- assign raw_post_authors = post.author -%}
+      {%- else -%}
+        {%- assign post_author_str = post.author | strip -%}
+        {%- if post_author_str != "" -%}
+          {%- assign post_author_norm = post_author_str | replace: ", and ", "|||" | replace: ", y ", "|||" | replace: ", и ", "|||" | replace: " and ", "|||" | replace: " y ", "|||" | replace: " и ", "|||" | replace: ", ", "|||" -%}
+          {%- assign raw_post_authors = post_author_norm | split: "|||" -%}
+        {%- else -%}
+          {%- assign raw_post_authors = "" | split: "" -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- for item in raw_post_authors -%}
+        {%- assign cleaned = item | strip -%}
+        {%- if cleaned != "" -%}
+          {%- assign post_authors = post_authors | push: cleaned -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+    {% if post_authors.size > 0 %}
+    {% for author_name in post_authors %}
+    <author>
+      <name>{{ author_name | xml_escape }}</name>
+    </author>
+    {% endfor %}
+    {% else %}
+    <author>
+      <name>{{ site.author | default: site.title | xml_escape }}</name>
+    </author>
+    {% endif %}
+    <summary type="text">{{ post.description | default: post.excerpt | strip_html | normalize_whitespace | xml_escape }}</summary>
+  </entry>
+  {% endfor %}
+</feed>

@@ -3,9 +3,21 @@
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="description" content="{{ page.description | default: site.description | strip_html | strip_newlines | escape }}">
-	<meta name="author" content="{{ site.author }}">
+	{%- assign meta_author = site.author -%}
+	{%- if page.author -%}
+		{%- if page.author.first -%}
+			{%- assign meta_author = page.author | join: ", " -%}
+		{%- else -%}
+			{%- assign author_trimmed = page.author | strip -%}
+			{%- if author_trimmed != "" -%}
+				{%- assign meta_author = author_trimmed -%}
+			{%- endif -%}
+		{%- endif -%}
+	{%- endif %}
+	<meta name="author" content="{{ meta_author | strip_html | strip_newlines | escape }}">
 	<meta name="referrer" content="strict-origin-when-cross-origin">
 	<link rel="canonical" href="{{ page.url | absolute_url }}">
+	<link rel="alternate" type="application/atom+xml" title="{{ site.title | escape }} Feed" href="{{ '/feed.xml' | relative_url }}">
 
 	{% if page.translation_key %}
 	{% for version in site.data.article_languages[page.translation_key] %}
@@ -19,12 +31,24 @@
 	{% assign social_image = page.social_image | default: '/assets/images/group2025.jpg' %}
 	{% assign is_article = false %}
 	{% if page.layout == 'post' %}{% assign is_article = true %}{% endif %}
+	{% assign current_lang = page.lang | default: 'en' | downcase | strip %}
+	{% capture current_og_locale %}{% include og-locale.html lang=current_lang %}{% endcapture %}
 
 	<!-- Open Graph / Facebook -->
 	<meta property="og:type" content="{% if is_article %}article{% else %}website{% endif %}">
 	<meta property="og:url" content="{{ page.url | absolute_url }}">
 	<meta property="og:title" content="{% if page.title %}{{ page.title | escape }} | {% endif %}{{ site.title }}">
 	<meta property="og:description" content="{{ page.description | default: site.description | strip_html | strip_newlines | escape }}">
+	<meta property="og:locale" content="{{ current_og_locale | strip }}">
+	{% if page.translation_key %}
+	{% for version in site.data.article_languages[page.translation_key] %}
+	{% assign version_lang = version.lang | downcase | strip %}
+	{% if version_lang != current_lang %}
+	{% capture alt_og_locale %}{% include og-locale.html lang=version_lang %}{% endcapture %}
+	<meta property="og:locale:alternate" content="{{ alt_og_locale | strip }}">
+	{% endif %}
+	{% endfor %}
+	{% endif %}
 	<meta property="og:image" content="{{ social_image | absolute_url | escape }}">
 	{% if page.social_image_alt %}
 	<meta property="og:image:alt" content="{{ page.social_image_alt | escape }}">
@@ -56,7 +80,7 @@
 	  "name": {{ site.title | jsonify }},
 	  "description": {{ site.description | jsonify }},
 	  "url": {{ site.url | jsonify }},
-	  "logo": "{{ site.url }}/assets/images/group2025.jpg",
+	  "logo": {{ '/assets/images/icon.svg' | absolute_url | jsonify }},
 	  "sameAs": [
 	    {{ site.socials.GitHub | jsonify }},
 	    {{ site.socials.LinkedIn | jsonify }}
@@ -99,6 +123,26 @@
 	</script>
 	{% endif %}
 	{% if is_article %}
+	{% assign blog_authors = "" | split: "" %}
+	{% if page.author %}
+		{% if page.author.first %}
+			{% assign raw_authors = page.author %}
+		{% else %}
+			{% assign author_str = page.author | strip %}
+			{% if author_str != "" %}
+				{% assign author_norm = author_str | replace: ", and ", "|||" | replace: ", y ", "|||" | replace: ", и ", "|||" | replace: " and ", "|||" | replace: " y ", "|||" | replace: " и ", "|||" | replace: ", ", "|||" %}
+				{% assign raw_authors = author_norm | split: "|||" %}
+			{% else %}
+				{% assign raw_authors = "" | split: "" %}
+			{% endif %}
+		{% endif %}
+		{% for item in raw_authors %}
+			{% assign cleaned = item | strip %}
+			{% if cleaned != "" %}
+				{% assign blog_authors = blog_authors | push: cleaned %}
+			{% endif %}
+		{% endfor %}
+	{% endif %}
 	<script type="application/ld+json">
 	{
 	  "@context": "https://schema.org",
@@ -109,11 +153,27 @@
 	  "image": {{ social_image | absolute_url | jsonify }},
 	  "inLanguage": {{ page.lang | default: 'en' | jsonify }},
 	  {% if page.date %}"datePublished": {{ page.date | date_to_xmlschema | jsonify }},{% endif %}
+	  {% if blog_authors.size == 1 %}
+	  "author": {
+	    "@type": "Person",
+	    "name": {{ blog_authors[0] | jsonify }}
+	  },
+	  {% elsif blog_authors.size > 1 %}
+	  "author": [
+	    {% for author_name in blog_authors %}
+	    {
+	      "@type": "Person",
+	      "name": {{ author_name | jsonify }}
+	    }{% unless forloop.last %},{% endunless %}
+	    {% endfor %}
+	  ],
+	  {% else %}
 	  "author": {
 	    "@type": "ResearchOrganization",
 	    "name": {{ site.title | jsonify }},
 	    "url": {{ site.url | jsonify }}
 	  },
+	  {% endif %}
 	  "publisher": {
 	    "@type": "ResearchOrganization",
 	    "name": {{ site.title | jsonify }},
@@ -142,6 +202,15 @@
 
 	<link rel="stylesheet" href="{{ '/assets/css/fontawesome-all.min.css' | relative_url }}" />
 	<link rel="stylesheet" href="{{ "assets/css/main.css" | relative_url }}" />
+	{% if page.article_styles %}
+	<link rel="stylesheet" href="{{ '/assets/css/article.css' | relative_url }}" />
+	{% endif %}
+	{% if page.mathjax %}
+	<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+	{% endif %}
+	{% if page.reference_previews %}
+	<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
+	{% endif %}
 	<link rel="shortcut icon" type="image/x-icon" href="{{ '/assets/images/favicon.ico' | relative_url }}">
 	<link rel="icon" type="image/svg+xml" href="{{ '/assets/images/icon.svg' | relative_url }}">
 
