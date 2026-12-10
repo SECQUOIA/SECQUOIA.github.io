@@ -17,6 +17,8 @@ if File.file?(layout_path)
   if layout.include?("documentservices.adobe.com") || layout.include?("AdobeDC")
     errors << "_layouts/pdf.html still references Adobe Document Cloud View SDK"
   end
+else
+  errors << "Expected layout file not found: #{layout_path}"
 end
 
 if html.include?("documentservices.adobe.com") || html.include?("AdobeDC")
@@ -33,13 +35,21 @@ elsif native_obj
   errors << "files/cv.html native <object> missing aria-label or title" if label.empty? && title.empty?
   fallback_link = native_obj.at_css('a[href*="CV_DavidBernal.pdf"]')
   errors << "files/cv.html native <object> missing inline fallback link to CV_DavidBernal.pdf" if fallback_link.nil?
+elsif native_iframe
+  label = native_iframe["aria-label"].to_s.strip
+  title = native_iframe["title"].to_s.strip
+  errors << "files/cv.html native <iframe> missing aria-label or title" if label.empty? && title.empty?
 end
 
-download_link = doc.at_css('a.button[href*="CV_DavidBernal.pdf"]') || doc.at_css('a[href*="CV_DavidBernal.pdf"]')
-errors << "files/cv.html missing direct download link to CV_DavidBernal.pdf" if download_link.nil?
+visible_download_buttons = doc.css('a.button[href*="CV_DavidBernal.pdf"]').select do |link|
+  link.ancestors("object").empty? && !link.text.strip.empty?
+end
+if visible_download_buttons.empty?
+  errors << "files/cv.html missing visible Download / Open PDF button outside <object>"
+end
 
-back_link = doc.at_css('a.button[href*="1-bernalde.html"]')
-errors << "files/cv.html missing Go back link to /1-bernalde.html" if back_link.nil?
+back_links = doc.css('a.button[href*="1-bernalde.html"]').select { |link| link.ancestors("object").empty? }
+errors << "files/cv.html missing Go back link to /1-bernalde.html" if back_links.empty?
 
 abort errors.join("\n") unless errors.empty?
 puts "Verified files/cv.html uses a native PDF embed without Adobe View SDK"

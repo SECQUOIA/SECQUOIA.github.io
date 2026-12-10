@@ -1,13 +1,20 @@
-{%- assign raw_lang = include.lang | default: 'en' | downcase | strip -%}
-{%- case raw_lang -%}
-{%- when 'en' -%}en_US
-{%- when 'es' -%}es_ES
-{%- when 'ru' -%}ru_RU
-{%- when 'ko' -%}ko_KR
-{%- when 'pt' -%}pt_BR
-{%- when 'fr' -%}fr_FR
-{%- when 'de' -%}de_DE
-{%- when 'zh' -%}zh_CN
-{%- when 'ja' -%}ja_JP
-{%- else -%}{{ raw_lang }}
-{%- endcase -%}
+{%- assign raw_lang = include.lang | default: 'en' | strip | replace: '-', '_' -%}
+{%- if raw_lang contains '_' -%}
+  {%- assign parts = raw_lang | split: '_' -%}
+  {%- if parts.size == 2 and parts[0].size == 2 and parts[1].size == 2 -%}
+    {{- parts[0] | downcase -}}_{{- parts[1] | upcase -}}
+  {%- endif -%}
+{%- else -%}
+  {%- assign lang_lc = raw_lang | downcase -%}
+  {%- case lang_lc -%}
+  {%- when 'en' -%}en_US
+  {%- when 'es' -%}es_ES
+  {%- when 'ru' -%}ru_RU
+  {%- when 'ko' -%}ko_KR
+  {%- when 'pt' -%}pt_BR
+  {%- when 'fr' -%}fr_FR
+  {%- when 'de' -%}de_DE
+  {%- when 'zh' -%}zh_CN
+  {%- when 'ja' -%}ja_JP
+  {%- endcase -%}
+{%- endif -%}
