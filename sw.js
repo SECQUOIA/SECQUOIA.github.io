@@ -1,18 +1,17 @@
 ---
 ---
-const CACHE_NAME = 'secquoia-v3';
+const CACHE_NAME = 'secquoia-{{ site.time | date: "%Y%m%d%H%M%S" }}';
 const CACHEABLE_DESTINATIONS = new Set(['style', 'script', 'image', 'font', 'document']);
 const urlsToCache = [
-  '/',
-  '/assets/css/main.css',
-  '/assets/js/main.js',
-  '/assets/js/jquery.min.js',
-  '/assets/js/util.js',
-  '/assets/js/skel.min.js',
-  '/assets/js/jquery.scrolly.min.js',
-  '/assets/js/jquery.scrollex.min.js',
-  '/assets/images/banner.webp',
-  '/assets/images/group2025.webp'
+  '{{ "/" | relative_url }}',
+  '{{ "/assets/css/main.css" | relative_url }}',
+  '{{ "/assets/js/main.js" | relative_url }}',
+  '{{ "/assets/js/jquery.min.js" | relative_url }}',
+  '{{ "/assets/js/util.js" | relative_url }}',
+  '{{ "/assets/js/skel.min.js" | relative_url }}',
+  '{{ "/assets/js/jquery.scrolly.min.js" | relative_url }}',
+  '{{ "/assets/js/jquery.scrollex.min.js" | relative_url }}',
+  '{{ "/assets/images/group2025.webp" | relative_url }}'
 ];
 
 // Install event - cache resources
@@ -52,7 +51,7 @@ self.addEventListener('fetch', function(event) {
       .then(function(response) {
         // Clone the response
         const responseToCache = response.clone();
-        
+
         // Only cache successful responses (200-299 status codes)
         if (response.ok && shouldCache) {
           // Use waitUntil to ensure cache operation completes
@@ -67,7 +66,7 @@ self.addEventListener('fetch', function(event) {
               })
           );
         }
-        
+
         return response;
       })
       .catch(function() {
