@@ -1,0 +1,6 @@
+{%- assign raw_kind = include.kind | default: 'news' | downcase | strip -%}
+{%- if raw_kind == 'article' or raw_kind == 'tutorial' or raw_kind == 'news' -%}
+{{- raw_kind -}}
+{%- else -%}
+news
+{%- endif -%}

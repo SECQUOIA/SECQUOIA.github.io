@@ -4,6 +4,7 @@ title: 'IFORS 2026 Tutorial: Quantum Computing for Operations Research'
 description: 'Session details, abstract, and slides for the IFORS 2026 tutorial on quantum computing for operations research'
 image: assets/images/conference.webp
 date: 2026-07-14 10:30:00 -0400
+kind: tutorial
 ---
 
 David Bernal Neira presented a tutorial on quantum computing for operations research at [IFORS 2026](https://ifors2026.at/), the 24th Conference of the International Federation of Operational Research Societies, held 12&ndash;17 July 2026 in Vienna, Austria.

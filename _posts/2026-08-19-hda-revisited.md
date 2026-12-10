@@ -5,6 +5,8 @@ description: 'A decade-long road from a GAMS internship to the certified global 
 image: assets/images/posts/hda-superstructure.webp
 date: 2026-08-19 08:00:00 -0400
 mathjax: true
+kind: article
+featured: true
 ---
 
 <!-- markdownlint-disable MD033 -->
