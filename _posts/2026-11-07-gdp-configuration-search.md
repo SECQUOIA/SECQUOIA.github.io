@@ -15,6 +15,8 @@ lang: en
 translation_key: gdp-configuration-search
 article_styles: true
 reference_previews: true
+kind: article
+featured: true
 ---
 
 *Using derivative-free optimization to compare equipment choices in process models and simulators*

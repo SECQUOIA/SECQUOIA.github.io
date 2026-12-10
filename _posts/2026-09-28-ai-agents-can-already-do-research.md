@@ -16,6 +16,8 @@ translation_key: ai-agents-research
 article_styles: true
 mathjax: true
 reference_previews: true
+kind: article
+featured: true
 ---
 
 *What happened when we tried it ourselves, and why our institutions are not ready*

@@ -93,6 +93,9 @@ jobs:
       - name: Test data-driven members directory and publication cross-links
         run: bundle exec ruby test/members_data_test.rb _site
 
+      - name: Test homepage highlights, news category filtering, and post reading aids
+        run: bundle exec ruby test/wave2b_ux_test.rb _site
+
       # Validate site can be packaged for GitHub Pages (dry-run deployment test)
       - name: Validate Pages artifact structure
         run: |
