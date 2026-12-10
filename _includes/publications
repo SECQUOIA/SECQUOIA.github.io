@@ -323,7 +323,7 @@
   url = {{ lb }}{{ direct_url }}{{ rb }}{% endif %}
 {{ rb }}{% endcapture %}
 
-    <li class="pub-item" data-type="{{ type_clean | escape }}" data-year="{{ year_clean | escape }}" data-authors="{{ citation.Authors | to_s | strip | escape }}">
+    <li class="pub-item" data-type="{{ type_clean | escape }}" data-year="{{ year_clean | escape }}" data-authors="{{ citation.Authors | default: "" | strip | escape }}">
       {% if style == "mla" or style == "chicago" %}
         {{ author_display }}. "{{ title_link }}."{{ venue_segment }}{% if year_clean != "" %} ({{ year_clean }}).{% endif %}
       {% elsif style == "harvard" %}

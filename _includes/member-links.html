@@ -1,7 +1,7 @@
 {% assign m = include.member %}
 {% assign links = m.links %}
 {% assign list_class = include.list_class | default: "icons member-icons" %}
-{% if links and (links.scholar or links.linkedin or links.github or links.orcid or links.website) %}
+{% if links.scholar or links.linkedin or links.github or links.orcid or links.website %}
 <ul class="{{ list_class }}">
   {% if links.scholar %}
   <li><a href="{{ links.scholar }}" class="fas fa-graduation-cap" aria-label="{{ m.name | escape }} Google Scholar Profile" target="_blank" rel="noopener noreferrer"><span class="member-sr-only">Google Scholar</span></a></li>

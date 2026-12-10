@@ -2,13 +2,13 @@
 # 1. _data/members.yml parses cleanly and renders every active member (14) and alumnus (29)
 #    onto 2-members.html with zero missing people, links, bios, or #<id> anchors.
 # 2. All section and alumni subgroup headings use consistent capitalization, and all
-#    existing section and per-member anchors remain intact and unique.
-# 3. 2-members.html has no inline <style> or <script> blocks in <body> and compiled
-#    member grid/card styles exist in assets/css/main.css.
+#    IDs across 2-members.html are unique and intact.
+# 3. 2-members.html has no inline <style> in <body> or <script> in <main>, valid HTML5
+#    nesting and map iframe attributes, and scoped member/focus/overflow styles in main.css.
 # 4. Every publications_query in _data/members.yml renders a /4-publications.html?q=...
 #    cross-link on 2-members.html and matches >= 1 real entry in _data/citations.csv.
-# 5. Every .webp shipped in _site/assets/images/members/ is referenced on 2-members.html
-#    (preventing unreferenced alumni portraits from bloating _site/).
+# 5. Built _site/assets/images/members/ matches the exact set of portraits referenced on
+#    2-members.html (no missing active portraits and no unreferenced alumni portraits).
 require "cgi"
 require "csv"
 require "nokogiri"
@@ -31,26 +31,49 @@ def strip_diacritics_downcase(str)
   str.to_s.unicode_normalize(:nfd).gsub(/\p{Mn}/, "").downcase
 end
 
-# 1. No inline <style> inside <body> and no <script> inside <main>; valid HTML nesting; compiled member styles present in main.css
+# 1. No inline <style> inside <body> or <script> inside <main>; valid HTML5 nesting & iframe; compiled CSS rules
 errors << "2-members.html: unexpected inline <style> in <body>" unless doc.css("body style").empty?
 errors << "2-members.html: unexpected inline <script> in <main>" unless doc.css("main script").empty?
 errors << "2-members.html: invalid HTML nesting (<ul> inside <span>)" unless doc.css("span ul").empty?
 doc.css("li.alumni-item").each do |li|
   errors << "2-members.html: double period in alumni item #{li.text.strip.inspect}" if li.text.include?("..")
 end
-
-css = File.read(File.join(site, "assets/css/main.css"))
-%w[.member-grid .member-card .member-pub-link .alumni-list .map-embed].each do |sel|
-  errors << "assets/css/main.css: missing compiled selector #{sel}" unless css.include?(sel)
+doc.css("iframe").each do |frame|
+  %w[width height].each do |attr|
+    val = frame[attr]
+    next if val.nil?
+    unless val.match?(/\A\d+\z/)
+      errors << "2-members.html: invalid non-integer HTML5 iframe #{attr}=#{val.inspect}"
+    end
+  end
 end
 
-# 2. Section anchors, individual anchors, and heading capitalization parity
-expected_group_headings = {
+css = File.read(File.join(site, "assets/css/main.css"))
+[
+  ".member-grid",
+  ".member-card",
+  ".member-pub-link",
+  ".member-card__image-link:focus-visible",
+  "overflow-wrap:break-word",
+  ".alumni-list",
+  "#map .map-embed"
+].each do |snippet|
+  errors << "assets/css/main.css: missing compiled CSS rule #{snippet.inspect}" unless css.include?(snippet)
+end
+
+# 2. Global [id] uniqueness, section anchors, individual anchors, and heading capitalization parity
+all_ids = doc.css("[id]").map { |el| el["id"].to_s }
+dup_ids = all_ids.tally.select { |_id, count| count > 1 }.keys
+errors << "2-members.html: duplicate element IDs #{dup_ids.inspect}" unless dup_ids.empty?
+
+expected_section_headings = {
   "pi" => "Principal Investigator",
   "postdocs" => "Postdoctoral Associates",
   "phds" => "Doctoral Students",
   "masters" => "Master's Students",
-  "undergraduate" => "Undergraduates"
+  "undergraduate" => "Undergraduates",
+  "alumni" => "Alumni",
+  "map" => "Our Members' Locations"
 }
 expected_alumni_headings = {
   "alumni-postdocs" => "Postdoctoral Associates",
@@ -63,14 +86,18 @@ expected_alumni_headings = {
   errors << "2-members.html: expected exactly 1 ##{sec_id}, found #{matches.length}" unless matches.length == 1
 end
 
-expected_group_headings.each do |sec_id, expected_title|
+expected_section_headings.each do |sec_id, expected_title|
   h2 = doc.at_css("section##{sec_id} h2")&.text.to_s.strip
   errors << "2-members.html: section ##{sec_id} heading #{h2.inspect} != #{expected_title.inspect}" unless h2 == expected_title
 end
 
 expected_alumni_headings.each do |sub_id, expected_title|
-  h3 = doc.at_css("section#alumni h3##{sub_id}")&.text.to_s.strip
-  errors << "2-members.html: alumni heading ##{sub_id} #{h3.inspect} != #{expected_title.inspect}" unless h3 == expected_title
+  sub_matches = doc.css("section#alumni h3##{sub_id}")
+  if sub_matches.length != 1
+    errors << "2-members.html: expected exactly 1 alumni heading ##{sub_id}, found #{sub_matches.length}"
+  elsif sub_matches.first.text.strip != expected_title
+    errors << "2-members.html: alumni heading ##{sub_id} #{sub_matches.first.text.strip.inspect} != #{expected_title.inspect}"
+  end
 end
 
 # Verify all 14 original active member slugs & names plus 29 alumni names render completely
@@ -100,19 +127,35 @@ missing_ids = expected_active_ids - actual_active_ids
 errors << "_data/members.yml: missing active member IDs #{missing_ids.inspect}" unless missing_ids.empty?
 
 active_members.each do |member|
-  mid = member["id"].to_s
-  card = doc.at_css("article##{mid}.member-card")
-  if card.nil?
-    errors << "2-members.html: missing member card article##{mid}.member-card"
+  mid = member["id"].to_s.strip
+  if mid.empty?
+    errors << "_data/members.yml: active member #{member['name'].inspect} has empty id"
     next
   end
+  cards = doc.css("article##{mid}.member-card")
+  if cards.length != 1
+    errors << "2-members.html: expected exactly 1 article##{mid}.member-card, found #{cards.length}"
+    next
+  end
+  card = cards.first
   rendered_name = card.at_css("h3")&.text.to_s.strip
   errors << "2-members.html: card ##{mid} name #{rendered_name.inspect} != #{member['name'].inspect}" unless rendered_name == member["name"]
+
+  portrait_href = member.dig("portrait", "href").to_s.strip
+  if !portrait_href.empty? && card.at_css("a.member-card__image-link[href$='#{portrait_href}']").nil?
+    errors << "2-members.html: card ##{mid} missing linked portrait href #{portrait_href.inspect}"
+  end
 
   (member["bio"] || []).each do |bullet|
     unless card.text.include?(bullet)
       errors << "2-members.html: card ##{mid} missing bio line #{bullet.inspect}"
     end
+  end
+  (member["profile_links"] || []).each do |pl|
+    pl_url = pl["url"].to_s.strip
+    pl_label = pl["label"].to_s.strip
+    match_link = card.css("a[href$='#{pl_url}']").find { |a| a.text.strip == pl_label }
+    errors << "2-members.html: card ##{mid} missing profile link #{pl_label.inspect} -> #{pl_url.inspect}" if match_link.nil?
   end
   if member["research_topics"] && !card.text.include?(member["research_topics"])
     errors << "2-members.html: card ##{mid} missing research_topics #{member['research_topics'].inspect}"
@@ -182,17 +225,21 @@ pub_links.each do |link|
   end
 end
 
-# 4. Built _site/assets/images/members/ ships only portraits actively referenced on 2-members.html
+# 4. Built _site/assets/images/members/ matches the exact set of portraits referenced on 2-members.html
 referenced_files = doc.css('img[src*="assets/images/members/"]').map do |img|
   clean = img["src"].to_s.split(/[?#]/, 2).first.to_s
   URI::DEFAULT_PARSER.unescape(clean.split("assets/images/members/", 2)[1].to_s)
 end.uniq.sort
 
 built_member_assets = Dir.glob(File.join(site, "assets/images/members/*")).map { |p| File.basename(p) }.sort
+missing_built = referenced_files - built_member_assets
+unless missing_built.empty?
+  errors << "_site/assets/images/members/ is missing referenced active member portraits: #{missing_built.inspect}"
+end
 unreferenced_built = built_member_assets - referenced_files
 unless unreferenced_built.empty?
-  errors << "_site/assets/images/members/ contains unreferenced assets: #{unreferenced_built.inspect}"
+  errors << "_site/assets/images/members/ contains unreferenced assets: #{unreferenced_built.inspect} (add graduated alumni .webp files to exclude: in _config.yml rather than deleting them from Git)"
 end
 
 abort errors.join("\n") unless errors.empty?
-puts "Verified #{active_members.length} active members, #{alumni_members.length} alumni, #{pub_links.length} publication cross-links, and #{built_member_assets.length} built member portraits"
+puts "Verified #{active_members.length} active members, #{alumni_members.length} alumni, #{all_ids.length} unique IDs, #{pub_links.length} publication cross-links, and #{built_member_assets.length} built member portraits"

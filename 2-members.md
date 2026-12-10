@@ -55,11 +55,11 @@ banner_color: style2
     <ul class="alumni-list">
       {% for person in group.members %}
       {% assign has_alumni_links = false %}
-      {% if person.links and (person.links.scholar or person.links.linkedin or person.links.github or person.links.orcid or person.links.website) %}
+      {% if person.links.scholar or person.links.linkedin or person.links.github or person.links.orcid or person.links.website %}
         {% assign has_alumni_links = true %}
       {% endif %}
       {% assign name_tail = person.name | slice: -1 %}
-      {% assign aff_tail = person.affiliation | to_s | slice: -1 %}
+      {% assign aff_tail = person.affiliation | default: "" | slice: -1 %}
       <li class="alumni-item">
         {{ person.year }}. {{ person.name }}{% unless name_tail == "." %}.{% endunless %}{% if person.affiliation %} {% if person.affiliation_url %}<a href="{{ person.affiliation_url }}" target="_blank" rel="noopener noreferrer">{{ person.affiliation }}</a>{% else %}{{ person.affiliation }}{% endif %}{% unless aff_tail == "." %}.{% endunless %}{% endif %}
         {% if has_alumni_links or person.publications_query %}
@@ -86,8 +86,6 @@ banner_color: style2
     <div class="map-embed">
       <iframe
         src="https://www.google.com/maps/d/u/0/embed?mid=1ZXM37lZ9Srrh5txcAA3a-oaURN0XbCw"
-        width="100%"
-        height="450"
         allowfullscreen=""
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"

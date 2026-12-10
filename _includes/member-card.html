@@ -2,13 +2,13 @@
 {% assign is_featured = include.featured | default: false %}
 {% assign portrait_url = '/' | append: m.portrait.src | relative_url %}
 {% assign has_links = false %}
-{% if m.links and (m.links.scholar or m.links.linkedin or m.links.github or m.links.orcid or m.links.website) %}
+{% if m.links.scholar or m.links.linkedin or m.links.github or m.links.orcid or m.links.website %}
   {% assign has_links = true %}
 {% endif %}
 <article id="{{ m.id | escape }}" class="member-card{% if is_featured %} member-card--featured{% endif %}">
   <div class="member-card__media">
     {% if m.portrait.href %}
-    <a href="{{ m.portrait.href }}" class="member-card__image-link" aria-label="{{ m.portrait.href_label | default: m.name | escape }}">
+    <a href="{{ m.portrait.href | relative_url }}" class="member-card__image-link" aria-label="{{ m.portrait.href_label | default: m.name | escape }}">
       <img src="{{ portrait_url }}" alt="{{ m.portrait.alt | default: m.name | escape }}" width="{{ m.portrait.width }}" height="{{ m.portrait.height }}" loading="lazy" decoding="async"{% if m.portrait.position %} style="object-position: {{ m.portrait.position | escape }};"{% endif %} />
     </a>
     {% else %}
@@ -25,7 +25,7 @@
       <li>{{ item }}</li>
       {% endfor %}
       {% if m.profile_links %}
-      <li>{% for pl in m.profile_links %}<a href="{{ pl.url }}">{{ pl.label | escape }}</a>{% unless forloop.last %} &middot; {% endunless %}{% endfor %}.</li>
+      <li>{% for pl in m.profile_links %}<a href="{{ pl.url | relative_url }}">{{ pl.label | escape }}</a>{% unless forloop.last %} &middot; {% endunless %}{% endfor %}.</li>
       {% endif %}
     </ul>
     {% endif %}

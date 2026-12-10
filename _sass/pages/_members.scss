@@ -115,6 +115,11 @@
   height: 100%;
   border-bottom: none !important;
   text-decoration: none !important;
+
+  &:focus-visible {
+    outline: 3px solid var(--highlight);
+    outline-offset: -3px;
+  }
 }
 
 .member-card__body {
@@ -122,12 +127,18 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
+  min-width: 0;
 }
 
 .member-card__header {
+  width: auto;
+  max-width: 100%;
   margin-bottom: 0.75rem !important;
 
   h3 {
+    width: auto;
+    max-width: 100%;
+    overflow-wrap: break-word;
     margin-bottom: 0.25rem;
     font-size: 1.2rem;
   }
@@ -235,6 +246,14 @@
   }
 }
 
+@media screen and (min-width: 737px) {
+  .member-card--featured .member-card__media > img,
+  .member-card--featured .member-card__media > .member-card__image-link {
+    position: absolute;
+    inset: 0;
+  }
+}
+
 .alumni-subheading {
   margin-top: 1.5rem;
   margin-bottom: 0.6rem;
@@ -277,7 +296,7 @@
   }
 }
 
-.map-embed {
+#map .map-embed {
   overflow: hidden;
   padding-top: 56.25%;
   position: relative;

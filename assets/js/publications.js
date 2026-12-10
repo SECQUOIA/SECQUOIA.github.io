@@ -1,12 +1,14 @@
 (function (root) {
   'use strict';
 
+  var SEARCH_DEBOUNCE_MS = 250;
+
   function normalizeText(value) {
-    var str = String(value || '').trim();
+    var str = String(value || '');
     if (typeof str.normalize === 'function') {
       str = str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
-    return str.toLowerCase();
+    return str.replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
   function resolveFilterType(rawType, validTypes) {
@@ -65,6 +67,26 @@
     return parts.join('-') + '.bib';
   }
 
+  function extractBibtexSearchValues(rawBibtex) {
+    var values = [];
+    var lines = String(rawBibtex || '').split(/\r?\n/);
+    for (var i = 0; i < lines.length; i += 1) {
+      var line = lines[i].trim();
+      if (!line || line.charAt(0) === '@' || line === '}') continue;
+      var eqIdx = line.indexOf('=');
+      if (eqIdx === -1) continue;
+      var val = line.slice(eqIdx + 1).trim();
+      if (val.slice(-1) === ',') val = val.slice(0, -1).trim();
+      if ((val.charAt(0) === '{' && val.slice(-1) === '}') ||
+          (val.charAt(0) === '"' && val.slice(-1) === '"')) {
+        val = val.slice(1, -1);
+      }
+      val = val.replace(/\\([&%#_])/g, '$1');
+      if (val) values.push(val);
+    }
+    return values.join(' ');
+  }
+
   function extractItemSearchText(item) {
     var parts = [];
     var authors = item.getAttribute('data-authors') || '';
@@ -75,21 +97,24 @@
     if (year) parts.push(year);
 
     if (item.childNodes && item.childNodes.length) {
+      var citeChunks = [];
       for (var i = 0; i < item.childNodes.length; i += 1) {
         var child = item.childNodes[i];
         var isActions = child && child.nodeType === 1 &&
           child.classList && child.classList.contains('pub-meta-actions');
         if (!isActions) {
-          parts.push(child.textContent || '');
+          citeChunks.push(child.textContent || '');
         }
       }
+      parts.push(citeChunks.join(''));
     } else {
       parts.push(item.textContent || '');
     }
 
     var bibCode = item.querySelector ? item.querySelector('details.pub-bibtex pre code') : null;
     if (bibCode && bibCode.textContent) {
-      parts.push(bibCode.textContent);
+      var bibValues = extractBibtexSearchValues(bibCode.textContent);
+      if (bibValues) parts.push(bibValues);
     }
 
     return normalizeText(parts.join(' '));
@@ -121,7 +146,6 @@
 
     var controls = doc.getElementById('pub-controls');
     if (!controls) return null;
-    controls.hidden = false;
 
     var buttons = Array.prototype.slice.call(controls.querySelectorAll('.pub-filter-btn'));
     var searchInput = doc.getElementById('pub-search');
@@ -164,11 +188,37 @@
       searchInput.value = initial.query;
     }
 
+    var debounceTimer = null;
+    function setTimer(fn, delay) {
+      var fnSet = (win && typeof win.setTimeout === 'function') ? win.setTimeout : setTimeout;
+      return fnSet(fn, delay);
+    }
+    function clearTimer(id) {
+      if (id === null || id === undefined) return;
+      var fnClear = (win && typeof win.clearTimeout === 'function') ? win.clearTimeout : clearTimeout;
+      fnClear(id);
+    }
+    function cancelDebounce() {
+      if (debounceTimer !== null) {
+        clearTimer(debounceTimer);
+        debounceTimer = null;
+      }
+    }
+
     function syncPressedButtons() {
       buttons.forEach(function (btn) {
         var btnType = btn.getAttribute('data-filter') || 'all';
         btn.setAttribute('aria-pressed', btnType === activeType ? 'true' : 'false');
       });
+    }
+
+    function updateStatus(shown, rawQuery) {
+      if (!statusEl) return;
+      var parts = [];
+      if (activeType !== 'all') parts.push('category: ' + activeType);
+      if (rawQuery) parts.push('search: "' + rawQuery + '"');
+      var suffix = parts.length ? ' (' + parts.join(', ') + ')' : '';
+      statusEl.textContent = 'Showing ' + shown + ' of ' + items.length + ' entries' + suffix + '.';
     }
 
     function syncUrl() {
@@ -189,6 +239,7 @@
 
     function applyFilters(options) {
       var shouldSyncUrl = !(options && options.syncUrl === false);
+      var deferSync = Boolean(options && options.debounce);
       var rawQuery = searchInput ? (searchInput.value || '').trim() : '';
       var normQuery = normalizeText(rawQuery);
       var shown = 0;
@@ -245,17 +296,22 @@
         resetBtn.hidden = (activeType === 'all' && !rawQuery);
       }
 
-      if (statusEl) {
-        var parts = [];
-        if (activeType !== 'all') parts.push('category: ' + activeType);
-        if (rawQuery) parts.push('search: "' + rawQuery + '"');
-        var suffix = parts.length ? ' (' + parts.join(', ') + ')' : '';
-        statusEl.textContent = 'Showing ' + shown + ' of ' + items.length + ' entries' + suffix + '.';
-      }
-
       syncPressedButtons();
-      if (shouldSyncUrl) {
-        syncUrl();
+
+      cancelDebounce();
+      if (deferSync) {
+        debounceTimer = setTimer(function () {
+          debounceTimer = null;
+          updateStatus(shown, rawQuery);
+          if (shouldSyncUrl) {
+            syncUrl();
+          }
+        }, SEARCH_DEBOUNCE_MS);
+      } else {
+        updateStatus(shown, rawQuery);
+        if (shouldSyncUrl) {
+          syncUrl();
+        }
       }
 
       return {
@@ -271,13 +327,13 @@
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
         activeType = btn.getAttribute('data-filter') || 'all';
-        applyFilters({ syncUrl: true });
+        applyFilters({ syncUrl: true, debounce: false });
       });
     });
 
     if (searchInput) {
       searchInput.addEventListener('input', function () {
-        applyFilters({ syncUrl: true });
+        applyFilters({ syncUrl: true, debounce: true });
       });
     }
 
@@ -287,7 +343,7 @@
         if (searchInput) {
           searchInput.value = '';
         }
-        applyFilters({ syncUrl: true });
+        applyFilters({ syncUrl: true, debounce: false });
         if (searchInput && typeof searchInput.focus === 'function') {
           searchInput.focus();
         }
@@ -319,9 +375,20 @@
           anchor.click();
         }
         if (typeof UrlApi.revokeObjectURL === 'function') {
-          var timerFn = (win && win.setTimeout) || setTimeout;
-          timerFn(function () { UrlApi.revokeObjectURL(objectUrl); }, 1000);
+          setTimer(function () { UrlApi.revokeObjectURL(objectUrl); }, 1000);
         }
+      });
+    }
+
+    if (win && typeof win.addEventListener === 'function') {
+      win.addEventListener('popstate', function () {
+        cancelDebounce();
+        var popped = parseQueryState(win.location ? win.location.search : '', validTypes);
+        activeType = popped.type;
+        if (searchInput) {
+          searchInput.value = popped.query;
+        }
+        applyFilters({ syncUrl: false, debounce: false });
       });
     }
 
@@ -338,21 +405,22 @@
         copyBtn.className = 'button small pub-copy-btn';
         copyBtn.textContent = 'Copy BibTeX';
         copyBtn.addEventListener('click', function () {
-          var timerFn = (win && win.setTimeout) || setTimeout;
           clipboard.writeText(codeEl.textContent || '').then(function () {
             copyBtn.textContent = 'Copied!';
-            timerFn(function () { copyBtn.textContent = 'Copy BibTeX'; }, 1800);
+            setTimer(function () { copyBtn.textContent = 'Copy BibTeX'; }, 1800);
           }).catch(function () {
             copyBtn.textContent = 'Copy failed';
-            timerFn(function () { copyBtn.textContent = 'Copy BibTeX'; }, 1800);
+            setTimer(function () { copyBtn.textContent = 'Copy BibTeX'; }, 1800);
           });
         });
         det.appendChild(copyBtn);
       });
     }
 
-    // Apply initial query-parameter state without mutating unrelated or invalid incoming URLs.
-    var state = applyFilters({ syncUrl: false });
+    // Apply initial query-parameter state without mutating incoming URLs,
+    // then reveal controls only after initialization completes cleanly.
+    var state = applyFilters({ syncUrl: false, debounce: false });
+    controls.hidden = false;
 
     return {
       applyFilters: applyFilters,
@@ -368,11 +436,13 @@
   }
 
   var api = {
+    SEARCH_DEBOUNCE_MS: SEARCH_DEBOUNCE_MS,
     normalizeText: normalizeText,
     resolveFilterType: resolveFilterType,
     parseQueryState: parseQueryState,
     buildUpdatedUrl: buildUpdatedUrl,
     buildExportFilename: buildExportFilename,
+    extractBibtexSearchValues: extractBibtexSearchValues,
     extractItemSearchText: extractItemSearchText,
     collectVisibleBibtex: collectVisibleBibtex,
     formatBibtexExport: formatBibtexExport,
