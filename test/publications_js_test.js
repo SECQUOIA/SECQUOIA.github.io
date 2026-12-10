@@ -334,7 +334,10 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
     dispatchEvent: (type) => {
       (winListeners[type] || []).forEach((fn) => fn({ type }));
     },
-    setTimeout: (fn, delay) => {
+    setTimeout: function (fn, delay) {
+      if (this !== win) {
+        throw new TypeError('Illegal invocation');
+      }
       if (opts.manualTimers) {
         const id = nextTimerId++;
         pendingTimers.set(id, { fn, delay });
@@ -343,7 +346,10 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
       fn();
       return 0;
     },
-    clearTimeout: (id) => {
+    clearTimeout: function (id) {
+      if (this !== win) {
+        throw new TypeError('Illegal invocation');
+      }
       pendingTimers.delete(id);
     },
   };
@@ -491,6 +497,14 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.equal(ctrl.getState().activeType, 'Preprint', 'popstate must sync activeType');
   assert.equal(env.searchInput.value, '', 'popstate must sync search input');
   assert.equal(env.doc.querySelectorAll('.pub-item:not([hidden])').length, env.corpusCounts['Preprint']);
+
+  // Typing followed by change (Enter/blur) flushes URL sync immediately without waiting for timer
+  env.searchInput.value = 'QUBO';
+  env.searchInput.dispatchEvent('input');
+  assert.equal(env.pendingTimers.size, 1);
+  env.searchInput.dispatchEvent('change');
+  assert.equal(env.pendingTimers.size, 0, 'change event must flush and cancel pending debounce timer');
+  assert.ok(env.win.location.search.includes('q=QUBO'));
 
   // Reset filters -> clears type and q while retaining utm_source
   env.resetBtn.click();

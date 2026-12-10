@@ -81,7 +81,7 @@
           (val.charAt(0) === '"' && val.slice(-1) === '"')) {
         val = val.slice(1, -1);
       }
-      val = val.replace(/\\([&%#_])/g, '$1');
+      val = val.replace(/\\([&%#_])/g, '$1').replace(/[{}]/g, '');
       if (val) values.push(val);
     }
     return values.join(' ');
@@ -190,13 +190,18 @@
 
     var debounceTimer = null;
     function setTimer(fn, delay) {
-      var fnSet = (win && typeof win.setTimeout === 'function') ? win.setTimeout : setTimeout;
-      return fnSet(fn, delay);
+      if (win && typeof win.setTimeout === 'function') {
+        return win.setTimeout(fn, delay);
+      }
+      return setTimeout(fn, delay);
     }
     function clearTimer(id) {
       if (id === null || id === undefined) return;
-      var fnClear = (win && typeof win.clearTimeout === 'function') ? win.clearTimeout : clearTimeout;
-      fnClear(id);
+      if (win && typeof win.clearTimeout === 'function') {
+        win.clearTimeout(id);
+        return;
+      }
+      clearTimeout(id);
     }
     function cancelDebounce() {
       if (debounceTimer !== null) {
@@ -334,6 +339,9 @@
     if (searchInput) {
       searchInput.addEventListener('input', function () {
         applyFilters({ syncUrl: true, debounce: true });
+      });
+      searchInput.addEventListener('change', function () {
+        applyFilters({ syncUrl: true, debounce: false });
       });
     }
 
