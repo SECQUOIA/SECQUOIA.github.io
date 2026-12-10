@@ -15,28 +15,48 @@ assert.ok(fs.existsSync(scriptPath), `Built script missing: ${scriptPath}`);
 assert.ok(fs.existsSync(homeHtmlPath), `Built homepage missing: ${homeHtmlPath}`);
 assert.ok(fs.existsSync(teachingHtmlPath), `Built teaching page missing: ${teachingHtmlPath}`);
 
-// Verify main.js requires cleanly with zero jQuery / $ / skel globals.
-assert.equal(typeof globalThis.jQuery, 'undefined');
-assert.equal(typeof globalThis.$, 'undefined');
-assert.equal(typeof globalThis.skel, 'undefined');
+// Verify built assets/js/main.js source has zero legacy jQuery / skel / $( runtime references.
+const scriptSource = fs.readFileSync(scriptPath, 'utf8');
+assert.doesNotMatch(scriptSource, /\bjQuery\b|\bskel\.|\$\(/, 'Built assets/js/main.js must not reference jQuery, skel, or $(');
 
 const mainApi = require(scriptPath);
 const homeHtml = fs.readFileSync(homeHtmlPath, 'utf8');
 const teachingHtml = fs.readFileSync(teachingHtmlPath, 'utf8');
 
-// Verify real built HTML contains the expected DOM contracts main.js relies on.
+// Verify real built HTML contains the exact DOM contracts main.js relies on.
 assert.match(homeHtml, /<a\b[^>]*class="[^"]*\bskip-link\b[^"]*"/);
 assert.match(homeHtml, /<div\b[^>]*id="wrapper"/);
 assert.match(homeHtml, /<header\b[^>]*id="header"[^>]*class="[^"]*\balt\b/);
 assert.match(homeHtml, /<button\b[^>]*class="[^"]*\bmenu-toggle\b[^"]*"[^>]*aria-expanded="false"/);
 assert.match(homeHtml, /<nav\b[^>]*id="menu"/);
 assert.match(homeHtml, /<section\b[^>]*id="banner"[^>]*class="[^"]*\bmajor\b/);
+assert.match(
+  homeHtml,
+  /<section\b[^>]*class="[^"]*\btiles\b[^"]*"[^>]*>[\s\S]*?<article\b[^>]*>[\s\S]*?<span\b[^>]*class="[^"]*\bimage\b[^"]*"[^>]*>[\s\S]*?<img\b/,
+  'Built index.html must preserve .tiles > article > .image > img structure'
+);
 assert.match(teachingHtml, /<section\b[^>]*class="[^"]*\bspotlights\b/);
+
+// Verify any .scrolly fragment links in built HTML point to an existing id="..." on that page.
+for (const [label, html] of [['index.html', homeHtml], ['7-teaching.html', teachingHtml]]) {
+  const scrollyRe = /<a\b[^>]*class="[^"]*\bscrolly\b[^"]*"[^>]*href="#([^"]+)"/g;
+  let m;
+  while ((m = scrollyRe.exec(html)) !== null) {
+    const id = m[1];
+    assert.ok(
+      new RegExp(`\\bid="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(html),
+      `${label}: .scrolly target #${id} must exist on the page`
+    );
+  }
+}
 
 function createMockEnv(options = {}) {
   let activeElement = null;
   let nextTimerId = 1;
+  let nextRafId = 1;
   const timers = new Map();
+  const rafQueue = new Map();
+  const canceledRafs = [];
   const docListeners = {};
   const winListeners = {};
   const scrollCalls = [];
@@ -87,6 +107,7 @@ function createMockEnv(options = {}) {
       _rect: { top: 0, bottom: 500, height: 500, width: 1200 },
       offsetTop: 0,
       offsetHeight: 0,
+      focusCalls: [],
       get className() {
         return Array.from(classes).join(' ');
       },
@@ -105,6 +126,11 @@ function createMockEnv(options = {}) {
       set textContent(v) {
         this._text = String(v);
       },
+      hasAttribute(k) {
+        if (k === 'id') return Boolean(this.id);
+        if (k === 'class') return classes.size > 0;
+        return Object.prototype.hasOwnProperty.call(this.attrs, k);
+      },
       getAttribute(k) {
         if (k === 'id') return this.id || null;
         if (k === 'class') return this.className || null;
@@ -112,6 +138,13 @@ function createMockEnv(options = {}) {
       },
       setAttribute(k, v) {
         const s = String(v);
+        if (k === 'aria-hidden' && s === 'true') {
+          assert.equal(
+            this.contains(activeElement),
+            false,
+            `WAI-ARIA violation: aria-hidden="true" set on <${this.tagName.toLowerCase()}#${this.id}> while descendant <${activeElement && activeElement.tagName}> holds focus`
+          );
+        }
         if (k === 'id') this.id = s;
         else if (k === 'class') this.className = s;
         else this.attrs[k] = s;
@@ -138,8 +171,21 @@ function createMockEnv(options = {}) {
         }
         return false;
       },
-      focus() {
+      focus(focusOpts) {
+        this.focusCalls.push(focusOpts || null);
+        const prev = activeElement;
         activeElement = this;
+        if (prev && prev !== this && prev._listeners && prev._listeners.blur) {
+          prev._listeners.blur.slice().forEach((fn) => fn({ type: 'blur', target: prev }));
+        }
+      },
+      blur() {
+        if (activeElement === this) {
+          activeElement = null;
+          if (listeners.blur) {
+            listeners.blur.slice().forEach((fn) => fn({ type: 'blur', target: this }));
+          }
+        }
       },
       getBoundingClientRect() {
         return { ...this._rect };
@@ -316,6 +362,24 @@ function createMockEnv(options = {}) {
     }
   }
 
+  function fakeRaf(fn) {
+    const id = nextRafId++;
+    rafQueue.set(id, fn);
+    return id;
+  }
+
+  function fakeCancelRaf(id) {
+    if (rafQueue.delete(id)) {
+      canceledRafs.push(id);
+    }
+  }
+
+  function flushAnimationFrames() {
+    const entries = Array.from(rafQueue.entries());
+    rafQueue.clear();
+    entries.forEach(([, fn]) => fn());
+  }
+
   class MockIntersectionObserver {
     constructor(callback, ioOptions) {
       this.callback = callback;
@@ -337,6 +401,13 @@ function createMockEnv(options = {}) {
 
   const win = {
     document: doc,
+    location: {
+      href: 'https://secquoia.github.io/',
+      origin: 'https://secquoia.github.io',
+      pathname: '/',
+      search: '',
+      hash: '',
+    },
     scrollY: 0,
     matchMedia: createMql,
     setTimeout: fakeSetTimeout,
@@ -364,6 +435,11 @@ function createMockEnv(options = {}) {
     },
   };
 
+  if (options.useRaf !== false) {
+    win.requestAnimationFrame = fakeRaf;
+    win.cancelAnimationFrame = fakeCancelRaf;
+  }
+
   if (options.useIntersectionObserver !== false) {
     win.IntersectionObserver = MockIntersectionObserver;
   }
@@ -377,13 +453,16 @@ function createMockEnv(options = {}) {
     createNode,
     createMql,
     flushTimers,
+    flushAnimationFrames,
+    rafQueue,
+    canceledRafs,
     timers,
     scrollCalls,
     observers,
   };
 }
 
-// 1. Accessible #menu modal: DOM wrapping, moving to body, open/lock/focus-trap/Escape/close/links
+// 1. Accessible #menu modal: WAI-ARIA aria-hidden/focus ordering, lock guard, focus trap, Escape, close, links
 {
   const env = createMockEnv();
   const skipLink = env.createNode('a', { class: 'skip-link', href: '#main' }, 'Skip to main content');
@@ -403,11 +482,19 @@ function createMockEnv(options = {}) {
   const li2 = env.createNode('li');
   const linkResearch = env.createNode('a', { href: '/5-research.html' }, 'Research');
   li2.appendChild(linkResearch);
+  const li3 = env.createNode('li');
+  const linkSameHash = env.createNode('a', { href: '/#launch' }, 'Launch');
+  li3.appendChild(linkSameHash);
+  const li4 = env.createNode('li');
+  const linkNewTab = env.createNode('a', { href: 'https://github.com/SECQUOIA', target: '_blank' }, 'GitHub');
+  li4.appendChild(linkNewTab);
   const liHidden = env.createNode('li', { hidden: true });
   const linkHidden = env.createNode('a', { href: '/hidden' }, 'Hidden');
   liHidden.appendChild(linkHidden);
   ul.appendChild(li1);
   ul.appendChild(li2);
+  ul.appendChild(li3);
+  ul.appendChild(li4);
   ul.appendChild(liHidden);
   menu.appendChild(ul);
 
@@ -420,18 +507,21 @@ function createMockEnv(options = {}) {
   assert.ok(ctrl.menu, 'menu controller must initialize');
   assert.equal(menu.parentElement, env.body, '#menu must be moved onto <body> outside #wrapper');
   assert.equal(wrapper.contains(menu), false, '#wrapper must not contain #menu after init');
+  assert.equal(menu.getAttribute('tabindex'), '-1', '#menu container carries tabindex="-1" for interim focus');
   assert.ok(ctrl.menu.menuInner.classList.contains('inner'), '#menu children must be wrapped in .inner');
   assert.equal(ctrl.menu.menuInner.contains(ul), true);
   assert.equal(ctrl.menu.closeButton.getAttribute('aria-label'), 'Close menu');
   assert.equal(menu.inert, true, 'closed #menu starts inert');
   assert.equal(menu.getAttribute('aria-hidden'), 'true', 'closed #menu starts aria-hidden="true"');
 
-  // Open via toggle button
+  // Focus menuToggle (inside #wrapper) and click it -> focus moves out of #wrapper BEFORE #wrapper gets aria-hidden="true"
+  menuToggle.focus();
   const openEvt = menuToggle.dispatchEvent('click');
   assert.equal(openEvt.defaultPrevented, true);
   assert.equal(openEvt.propagationStopped, true);
   assert.equal(env.body.classList.contains('is-menu-visible'), true);
   assert.equal(menuToggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(env.doc.activeElement, menu, 'interim focus moves synchronously to #menu before #wrapper becomes aria-hidden');
   assert.equal(wrapper.inert, true);
   assert.equal(wrapper.getAttribute('aria-hidden'), 'true');
   assert.equal(skipLink.inert, true);
@@ -443,7 +533,7 @@ function createMockEnv(options = {}) {
   menuToggle.dispatchEvent('click');
   assert.equal(env.body.classList.contains('is-menu-visible'), true, 'lock guard prevents immediate toggle flicker');
 
-  // 50ms focus delay focuses first visible link (Home)
+  // 50ms focus delay focuses first visible link (Home) when focus is still on interim #menu container
   env.flushTimers(50);
   assert.equal(env.doc.activeElement, linkHome, 'opening menu focuses first link');
 
@@ -463,7 +553,7 @@ function createMockEnv(options = {}) {
   assert.equal(pullEvt.defaultPrevented, true);
   assert.equal(env.doc.activeElement, linkHome, 'Tab from outside #menu pulls focus inside');
 
-  // Escape closes immediately even while 350ms lock timer is still pending, restoring focus to toggle
+  // Escape closes immediately even while 350ms lock timer is still pending, restoring focus to toggle BEFORE hiding #menu
   const escEvt = env.doc.dispatchKeydown({ key: 'Escape' });
   assert.equal(escEvt.defaultPrevented, true);
   assert.equal(env.body.classList.contains('is-menu-visible'), false);
@@ -476,22 +566,35 @@ function createMockEnv(options = {}) {
   assert.equal(menu.getAttribute('aria-hidden'), 'true');
   assert.equal(env.doc.activeElement, menuToggle, 'Escape restores focus to menu toggle');
 
+  // Fast Shift+Tab before 50ms focusTimer fires must NOT be clobbered by the timer
+  menuToggle.focus();
+  menuToggle.dispatchEvent('click');
+  env.doc.dispatchKeydown({ key: 'Tab', shiftKey: true });
+  assert.equal(env.doc.activeElement, ctrl.menu.closeButton, 'fast Shift+Tab from interim #menu lands on close button');
+  env.flushTimers(50);
+  assert.equal(env.doc.activeElement, ctrl.menu.closeButton, '50ms focus timer must not overwrite user-driven Tab focus');
+  env.doc.dispatchKeydown({ key: 'Escape' });
+
   // Re-open and immediately hit Escape before 50ms focus timer fires -> timer must be canceled
+  menuToggle.focus();
   menuToggle.dispatchEvent('click');
   env.doc.dispatchKeydown({ key: 'Escape' });
   env.flushTimers();
   assert.equal(env.doc.activeElement, menuToggle, 'canceled focus timer must not steal focus back into closed menu');
 
   // Clicking inside .inner (non-link) keeps menu open; clicking Close closes and restores focus
+  menuToggle.focus();
   menuToggle.dispatchEvent('click');
   env.flushTimers();
   ctrl.menu.menuInner.dispatchEvent('click');
   assert.equal(env.body.classList.contains('is-menu-visible'), true, 'clicking .inner background keeps menu open');
+  ctrl.menu.closeButton.focus();
   ctrl.menu.closeButton.dispatchEvent('click');
   assert.equal(env.body.classList.contains('is-menu-visible'), false);
   assert.equal(env.doc.activeElement, menuToggle, 'close button restores focus to trigger');
 
   // Clicking backdrop (#menu) closes after lock expires and restores focus
+  menuToggle.focus();
   menuToggle.dispatchEvent('click');
   env.flushTimers();
   assert.equal(env.body.classList.contains('is-menu-visible'), true);
@@ -500,27 +603,50 @@ function createMockEnv(options = {}) {
   assert.equal(env.doc.activeElement, menuToggle, 'backdrop click restores focus');
   env.flushTimers();
 
-  // Clicking a link inside .inner: Ctrl+click keeps menu open; normal click closes without restoring focus
+  // Clicking cross-page link inside .inner: Ctrl+click keeps menu open; normal click closes and blurs link (never strands focus inside aria-hidden #menu)
+  menuToggle.focus();
   menuToggle.dispatchEvent('click');
   env.flushTimers();
   assert.equal(env.body.classList.contains('is-menu-visible'), true);
+  linkResearch.focus();
   linkResearch.dispatchEvent('click', { ctrlKey: true });
   assert.equal(env.body.classList.contains('is-menu-visible'), true, 'Ctrl+click on menu link keeps menu open');
-  env.doc.activeElement = linkResearch;
   const navEvt = linkResearch.dispatchEvent('click');
   assert.equal(navEvt.defaultPrevented, false, 'normal click on menu link allows navigation');
   assert.equal(env.body.classList.contains('is-menu-visible'), false, 'normal click on menu link closes menu');
-  assert.equal(env.doc.activeElement, linkResearch, 'normal link click does not yank focus back to menu toggle');
+  assert.equal(menu.contains(env.doc.activeElement), false, 'closed aria-hidden #menu must not retain focus after cross-page link click');
+  assert.equal(env.doc.activeElement, null, 'cross-page link click blurs focus out of #menu without yanking back to trigger');
   env.flushTimers();
 
-  // Clicking body outside menu closes without restoring focus
+  // Clicking same-page #hash link or target="_blank" link closes menu and restores focus to trigger
+  menuToggle.focus();
+  menuToggle.dispatchEvent('click');
+  env.flushTimers();
+  linkSameHash.focus();
+  linkSameHash.dispatchEvent('click');
+  assert.equal(env.body.classList.contains('is-menu-visible'), false);
+  assert.equal(env.doc.activeElement, menuToggle, 'same-page #hash menu link restores focus to trigger');
+  env.flushTimers();
+
+  menuToggle.focus();
+  menuToggle.dispatchEvent('click');
+  env.flushTimers();
+  linkNewTab.focus();
+  linkNewTab.dispatchEvent('click');
+  assert.equal(env.body.classList.contains('is-menu-visible'), false);
+  assert.equal(env.doc.activeElement, menuToggle, 'target="_blank" menu link restores focus to trigger');
+  env.flushTimers();
+
+  // Clicking body outside menu restores focus to trigger when focus was inside #menu (never strands focus inside aria-hidden #menu)
+  menuToggle.focus();
   menuToggle.dispatchEvent('click');
   env.flushTimers();
   assert.equal(env.body.classList.contains('is-menu-visible'), true);
-  env.doc.activeElement = linkHome;
+  linkHome.focus();
   env.body.dispatchEvent('click');
   assert.equal(env.body.classList.contains('is-menu-visible'), false);
-  assert.equal(env.doc.activeElement, linkHome);
+  assert.equal(menu.contains(env.doc.activeElement), false, 'closed #menu must never retain focus after body click-outside');
+  assert.equal(env.doc.activeElement, menuToggle, 'body click-outside restores focus to trigger when focus was in #menu');
 }
 
 // 2. Header .alt / .reveal transitions (IntersectionObserver + resize + scroll fallback + non-alt page)
@@ -593,47 +719,64 @@ function createMockEnv(options = {}) {
   assert.equal(env.observers.length, 0);
 }
 
-// 3. .scrolly smooth scroll with header offset & prefers-reduced-motion
+// 3. .scrolly smooth scroll with header offset, prefers-reduced-motion, and WCAG 2.4.3 focus transfer
 {
   const env = createMockEnv();
   const header = env.createNode('header', { id: 'header' });
   header._rect = { top: 0, bottom: 52, height: 52, width: 1200 };
   const link = env.createNode('a', { class: 'scrolly', href: '#launch' }, 'Explore');
+  const mainLink = env.createNode('a', { class: 'scrolly', href: '#main' }, 'Skip');
   const missingLink = env.createNode('a', { class: 'scrolly', href: '#does-not-exist' }, 'Missing');
   const target = env.createNode('section', { id: 'launch' });
   target._rect = { top: 650, bottom: 1000, height: 350, width: 1200 };
+  const mainTarget = env.createNode('main', { id: 'main', tabindex: '-1' });
+  mainTarget._rect = { top: 200, bottom: 600, height: 400, width: 1200 };
   env.body.appendChild(header);
   env.body.appendChild(link);
+  env.body.appendChild(mainLink);
   env.body.appendChild(missingLink);
+  env.body.appendChild(mainTarget);
   env.body.appendChild(target);
 
   mainApi.initMain(env);
   env.win.scrollY = 100;
 
-  // Normal click scrolls smoothly to (650 + 100) - (52 - 2) = 700
+  // Normal click scrolls smoothly to (650 + 100) - (52 - 2) = 700 and focuses target with preventScroll
   const evt1 = link.dispatchEvent('click');
   assert.equal(evt1.defaultPrevented, true);
   assert.deepEqual(env.scrollCalls[0], { top: 700, behavior: 'smooth' });
+  assert.equal(env.doc.activeElement, target, '.scrolly transfers focus to scrolled target');
+  assert.deepEqual(target.focusCalls[0], { preventScroll: true });
+  assert.equal(target.getAttribute('tabindex'), '-1', 'temporary tabindex="-1" applied to non-focusable target');
+
+  // Blurring target removes temporary tabindex="-1", while existing tabindex="-1" on #main is preserved
+  target.blur();
+  assert.equal(target.getAttribute('tabindex'), null, 'temporary tabindex removed on blur');
+
+  mainLink.dispatchEvent('click');
+  assert.equal(env.doc.activeElement, mainTarget);
+  mainTarget.blur();
+  assert.equal(mainTarget.getAttribute('tabindex'), '-1', 'pre-existing tabindex="-1" on target must be preserved');
 
   // Reduced motion switches behavior to 'auto'
   env.createMql('(prefers-reduced-motion: reduce)').setMatches(true);
   link.dispatchEvent('click');
-  assert.deepEqual(env.scrollCalls[1], { top: 700, behavior: 'auto' });
+  assert.deepEqual(env.scrollCalls[2], { top: 700, behavior: 'auto' });
 
   // Modified click is ignored
   const modEvt = link.dispatchEvent('click', { metaKey: true });
   assert.equal(modEvt.defaultPrevented, false);
-  assert.equal(env.scrollCalls.length, 2);
+  assert.equal(env.scrollCalls.length, 3);
 
   // Missing target ID does not preventDefault or scroll
   const missEvt = missingLink.dispatchEvent('click');
   assert.equal(missEvt.defaultPrevented, false);
-  assert.equal(env.scrollCalls.length, 2);
+  assert.equal(env.scrollCalls.length, 3);
 }
 
-// 4. Banner parallax: desktop background banner only, respects reduced motion & medium breakpoint
+// 4. Banner parallax: RAF coalescing/cancellation, reduced motion, medium breakpoint, and touch pointer
 {
-  const env = createMockEnv();
+  const env = createMockEnv({ useRaf: true });
   const banner = env.createNode('section', { id: 'banner', class: 'major' });
   banner.offsetTop = 0;
   env.body.appendChild(banner);
@@ -642,19 +785,37 @@ function createMockEnv(options = {}) {
   assert.equal(ctrl.parallax.isActive(), true);
   assert.equal(banner.style.backgroundPosition, 'center 0px');
 
+  // Multiple rapid scroll events coalesce into a single pending RAF callback
+  env.win.scrollY = 120;
+  env.win.dispatchEvent('scroll');
   env.win.scrollY = 200;
   env.win.dispatchEvent('scroll');
+  assert.equal(env.rafQueue.size, 1, 'rapid scroll events must coalesce into 1 pending RAF');
+  assert.equal(banner.style.backgroundPosition, 'center 0px', 'position updates on RAF flush');
+  env.flushAnimationFrames();
   assert.equal(banner.style.backgroundPosition, 'center -55px');
 
-  // Narrow viewport disables parallax and resets backgroundPosition
+  // Queuing a RAF and disabling via narrow viewport cancels the pending RAF and resets backgroundPosition
+  env.win.scrollY = 400;
+  env.win.dispatchEvent('scroll');
+  assert.equal(env.rafQueue.size, 1);
   env.createMql('(max-width: 980px)').setMatches(true);
   assert.equal(ctrl.parallax.isActive(), false);
+  assert.equal(env.rafQueue.size, 0, 'pending RAF must be canceled when parallax disables');
+  assert.equal(env.canceledRafs.length, 1);
   assert.equal(banner.style.backgroundPosition, '');
 
   // Returning to desktop re-enables parallax
   env.createMql('(max-width: 980px)').setMatches(false);
   assert.equal(ctrl.parallax.isActive(), true);
-  assert.equal(banner.style.backgroundPosition, 'center -55px');
+  assert.equal(banner.style.backgroundPosition, 'center -110px');
+
+  // Touch-primary pointer ((hover: none) and (pointer: coarse)) disables parallax
+  env.createMql('(hover: none) and (pointer: coarse)').setMatches(true);
+  assert.equal(ctrl.parallax.isActive(), false);
+  assert.equal(banner.style.backgroundPosition, '');
+  env.createMql('(hover: none) and (pointer: coarse)').setMatches(false);
+  assert.equal(ctrl.parallax.isActive(), true);
 
   // Reduced motion disables parallax
   env.createMql('(prefers-reduced-motion: reduce)').setMatches(true);
@@ -722,4 +883,4 @@ function createMockEnv(options = {}) {
   assert.equal(ctrl.selfSpotlightsHidden, 0);
 }
 
-console.log('Verified vanilla assets/js/main.js: menu modal/focus-trap/Escape, header reveal/fallback, scrolly, banner parallax, tile alignment, and spotlight cleanup');
+console.log('Verified vanilla assets/js/main.js: WAI-ARIA menu modal/focus-trap/Escape, header reveal/fallback, scrolly + focus transfer, RAF/touch banner parallax, tile alignment, and spotlight cleanup');

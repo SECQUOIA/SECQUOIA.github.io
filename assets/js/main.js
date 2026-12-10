@@ -1,6 +1,6 @@
 /*
- * SECQUOIA site core UI interactions (vanilla JavaScript).
- * Replaces legacy jQuery, Skel, Scrollex, Scrolly, and Util scripts from Forty by HTML5 UP.
+ * SECQUOIA site core UI interactions (dependency-free vanilla JavaScript).
+ * Replaces legacy template scripts from Forty by HTML5 UP.
  */
 (function (root) {
   'use strict';
@@ -111,6 +111,65 @@
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return true;
     if (typeof event.button === 'number' && event.button > 0) return true;
     if (typeof event.which === 'number' && event.which > 1) return true;
+    return false;
+  }
+
+  function focusWithoutScroll(el) {
+    if (!el || typeof el.focus !== 'function') return;
+    try {
+      el.focus({ preventScroll: true });
+    } catch (_err) {
+      el.focus();
+    }
+  }
+
+  function focusScrollTarget(target) {
+    if (!target || typeof target.focus !== 'function') return;
+    var hadTabIndex = typeof target.hasAttribute === 'function'
+      ? target.hasAttribute('tabindex')
+      : (typeof target.getAttribute === 'function' && target.getAttribute('tabindex') !== null);
+    if (!hadTabIndex && typeof target.setAttribute === 'function') {
+      target.setAttribute('tabindex', '-1');
+      if (typeof target.addEventListener === 'function') {
+        var cleanup = function () {
+          if (typeof target.removeAttribute === 'function') {
+            target.removeAttribute('tabindex');
+          }
+          if (typeof target.removeEventListener === 'function') {
+            target.removeEventListener('blur', cleanup);
+          }
+        };
+        target.addEventListener('blur', cleanup);
+      }
+    }
+    focusWithoutScroll(target);
+  }
+
+  function isSamePageOrExternalMenuLink(anchor, win) {
+    if (!anchor || !anchor.getAttribute) return false;
+    var targetAttr = String(anchor.getAttribute('target') || '').trim().toLowerCase();
+    if (targetAttr === '_blank') return true;
+    if (typeof anchor.hasAttribute === 'function' ? anchor.hasAttribute('download') : anchor.getAttribute('download') !== null) {
+      return true;
+    }
+    var href = String(anchor.getAttribute('href') || '').trim();
+    if (!href) return true;
+    if (href.charAt(0) === '#') return true;
+    if (win && win.location && typeof URL === 'function') {
+      try {
+        var base = win.location.href || ((win.location.origin || 'https://example.invalid') + (win.location.pathname || '/') + (win.location.search || ''));
+        var current = new URL(base);
+        var resolved = new URL(href, current);
+        if (resolved.origin === current.origin
+            && resolved.pathname === current.pathname
+            && resolved.search === current.search
+            && resolved.hash) {
+          return true;
+        }
+      } catch (_err) {
+        return false;
+      }
+    }
     return false;
   }
 
@@ -230,6 +289,8 @@
             win.scrollTo(0, destination);
           }
         }
+
+        focusScrollTarget(target);
       });
     });
 
@@ -451,6 +512,11 @@
     var lockMs = opts && typeof opts.lockMs === 'number' ? opts.lockMs : MENU_LOCK_MS;
     var focusDelayMs = opts && typeof opts.focusDelayMs === 'number' ? opts.focusDelayMs : MENU_FOCUS_DELAY_MS;
 
+    // Allow #menu to hold interim programmatic focus while staying outside Tab order.
+    if (typeof menu.setAttribute === 'function') {
+      menu.setAttribute('tabindex', '-1');
+    }
+
     // Wrap existing #menu children in <div class="inner"> if not already wrapped.
     var menuInner = null;
     if (menu.children) {
@@ -503,6 +569,11 @@
       return Boolean(body.classList && body.classList.contains('is-menu-visible'));
     }
 
+    function containsNode(container, target) {
+      if (!container || !target) return false;
+      return typeof container.contains === 'function' ? container.contains(target) : container === target;
+    }
+
     function clearLock() {
       if (lockTimer !== null) {
         cancelTimeout(lockTimer);
@@ -528,42 +599,73 @@
       }
     }
 
+    function blurIfContained(container) {
+      var activeEl = doc.activeElement || null;
+      if (activeEl && containsNode(container, activeEl) && typeof activeEl.blur === 'function') {
+        activeEl.blur();
+      }
+    }
+
     function setOpenState(isOpen, restoreFocus) {
       toggles.forEach(function (toggleEl) {
         toggleEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       });
 
-      menu.inert = !isOpen;
-      if (isOpen) {
-        menu.removeAttribute('aria-hidden');
-      } else {
-        menu.setAttribute('aria-hidden', 'true');
-      }
-
-      bgRegions.forEach(function (region) {
-        region.inert = Boolean(isOpen);
-        if (isOpen) {
-          region.setAttribute('aria-hidden', 'true');
-        } else {
-          region.removeAttribute('aria-hidden');
-        }
-      });
-
       clearFocusTimer();
+
       if (isOpen) {
+        // 1. Expose #menu first so it can safely receive focus.
+        menu.inert = false;
+        menu.removeAttribute('aria-hidden');
+
+        // 2. Move focus out of background regions before hiding them (WAI-ARIA 1.2).
+        var activeEl = doc.activeElement || null;
+        var focusInBg = bgRegions.some(function (region) {
+          return containsNode(region, activeEl);
+        });
+        if (focusInBg) {
+          focusWithoutScroll(menu);
+          bgRegions.forEach(blurIfContained);
+        }
+
+        // 3. Hide and inert background regions.
+        bgRegions.forEach(function (region) {
+          region.inert = true;
+          region.setAttribute('aria-hidden', 'true');
+        });
+
+        // 4. Move focus to the first interactive link unless the user already tabbed inside #menu.
         focusTimer = scheduleTimeout(function () {
           focusTimer = null;
           if (!isVisible()) return;
+          var currentActive = doc.activeElement || null;
+          if (currentActive && currentActive !== menu && containsNode(menu, currentActive)) {
+            return;
+          }
           var focusable = getFocusableElements(menu, win);
           if (focusable.length > 0 && typeof focusable[0].focus === 'function') {
             focusable[0].focus();
           }
         }, focusDelayMs);
-      } else if (restoreFocus) {
-        var targetToggle = lastTrigger || toggles[0] || null;
-        if (targetToggle && typeof targetToggle.focus === 'function') {
-          targetToggle.focus();
+      } else {
+        // 1. Restore background regions first so the menu trigger can receive focus.
+        bgRegions.forEach(function (region) {
+          region.inert = false;
+          region.removeAttribute('aria-hidden');
+        });
+
+        // 2. Move or blur focus out of #menu before hiding it (WAI-ARIA 1.2).
+        if (restoreFocus) {
+          var targetToggle = lastTrigger || toggles[0] || null;
+          if (targetToggle && typeof targetToggle.focus === 'function') {
+            targetToggle.focus();
+          }
         }
+        blurIfContained(menu);
+
+        // 3. Now safely inert and hide #menu.
+        menu.inert = true;
+        menu.setAttribute('aria-hidden', 'true');
       }
     }
 
@@ -598,7 +700,8 @@
       return show(triggerEl);
     }
 
-    // Initialize closed accessibility state cleanly.
+    // Initialize closed accessibility state cleanly without violating focus invariants.
+    blurIfContained(menu);
     menu.inert = true;
     menu.setAttribute('aria-hidden', 'true');
     toggles.forEach(function (toggleEl) {
@@ -612,7 +715,7 @@
       var anchor = findClosestAnchor(event ? event.target : null, menuInner);
       if (!anchor) return;
       if (isModifiedClick(event)) return;
-      hide(false, { force: true });
+      hide(isSamePageOrExternalMenuLink(anchor, win), { force: true });
     });
 
     closeBtn.addEventListener('click', function (event) {
@@ -635,7 +738,7 @@
         toggle(trigger);
         return;
       }
-      hide(false);
+      hide(containsNode(menu, doc.activeElement || null));
     });
 
     var keydownTarget = typeof doc.addEventListener === 'function' ? doc : body;
@@ -656,12 +759,12 @@
         var firstEl = focusable[0];
         var lastEl = focusable[focusable.length - 1];
         var activeEl = doc.activeElement || null;
-        var insideMenu = typeof menu.contains === 'function' ? menu.contains(activeEl) : false;
+        var insideMenu = containsNode(menu, activeEl);
 
-        if (event.shiftKey && (activeEl === firstEl || !insideMenu)) {
+        if (event.shiftKey && (activeEl === firstEl || activeEl === menu || !insideMenu)) {
           if (typeof event.preventDefault === 'function') event.preventDefault();
           if (typeof lastEl.focus === 'function') lastEl.focus();
-        } else if (!event.shiftKey && (activeEl === lastEl || !insideMenu)) {
+        } else if (!event.shiftKey && (activeEl === lastEl || activeEl === menu || !insideMenu)) {
           if (typeof event.preventDefault === 'function') event.preventDefault();
           if (typeof firstEl.focus === 'function') firstEl.focus();
         }
