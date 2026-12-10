@@ -1,0 +1,45 @@
+{% assign m = include.member %}
+{% assign is_featured = include.featured | default: false %}
+{% assign portrait_url = '/' | append: m.portrait.src | relative_url %}
+{% assign has_links = false %}
+{% if m.links and (m.links.scholar or m.links.linkedin or m.links.github or m.links.orcid or m.links.website) %}
+  {% assign has_links = true %}
+{% endif %}
+<article id="{{ m.id | escape }}" class="member-card{% if is_featured %} member-card--featured{% endif %}">
+  <div class="member-card__media">
+    {% if m.portrait.href %}
+    <a href="{{ m.portrait.href }}" class="member-card__image-link" aria-label="{{ m.portrait.href_label | default: m.name | escape }}">
+      <img src="{{ portrait_url }}" alt="{{ m.portrait.alt | default: m.name | escape }}" width="{{ m.portrait.width }}" height="{{ m.portrait.height }}" loading="lazy" decoding="async"{% if m.portrait.position %} style="object-position: {{ m.portrait.position | escape }};"{% endif %} />
+    </a>
+    {% else %}
+    <img src="{{ portrait_url }}" alt="{{ m.portrait.alt | default: m.name | escape }}" width="{{ m.portrait.width }}" height="{{ m.portrait.height }}" loading="lazy" decoding="async"{% if m.portrait.position %} style="object-position: {{ m.portrait.position | escape }};"{% endif %} />
+    {% endif %}
+  </div>
+  <div class="member-card__body">
+    <header class="major member-card__header">
+      <h3>{{ m.name }}</h3>
+    </header>
+    {% if m.bio or m.profile_links %}
+    <ul class="member-card__bio">
+      {% for item in m.bio %}
+      <li>{{ item }}</li>
+      {% endfor %}
+      {% if m.profile_links %}
+      <li>{% for pl in m.profile_links %}<a href="{{ pl.url }}">{{ pl.label | escape }}</a>{% unless forloop.last %} &middot; {% endunless %}{% endfor %}.</li>
+      {% endif %}
+    </ul>
+    {% endif %}
+    {% if m.research_topics %}
+    <p class="member-card__topics"><strong>Research topics:</strong> {{ m.research_topics }}</p>
+    {% endif %}
+    {% if has_links or m.publications_query %}
+    <div class="member-card__footer">
+      {% include member-links.html member=m list_class="icons member-icons" %}
+      {% if m.publications_query %}
+      {% assign pub_q = m.publications_query | url_encode %}
+      <a href="{{ '/4-publications.html?q=' | append: pub_q | relative_url }}" class="member-pub-link" aria-label="Publications by {{ m.name | escape }}">Publications</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</article>

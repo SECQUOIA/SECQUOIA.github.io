@@ -1,6 +1,7 @@
 {% assign style = include.style | downcase | default: "apa" %}
 {% assign include_link = include.link %}
 {% assign group_by_year = include.group_by_year | default: false %}
+{% assign include_year_nav = include.year_nav | default: false %}
 
 {% if include.venue %}
   {% assign venues = include.venue | downcase | split: ";" %}
@@ -25,9 +26,12 @@
 {% assign counter = 0 %}
 {% assign current_year_heading = "__UNSET__" %}
 {% assign seen_bib_keys = "|" %}
+{% assign rendered_years_probe = "|" %}
+{% assign rendered_years = "" %}
 {% assign bib_stopwords = "|a|an|the|on|in|of|for|to|and|with|" %}
 {% assign bib_suffixes = "a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p,q,r,s,t,u,v,w,x,y,z" | split: "," %}
 
+{% capture publications_markup %}
 {% unless group_by_year %}
 <ol class="publications-list">
 {% endunless %}
@@ -112,6 +116,15 @@
       </section>
         {% endif %}
         {% assign current_year_heading = year_label %}
+        {% assign year_token = "|" | append: year_label | append: "|" %}
+        {% unless rendered_years_probe contains year_token %}
+          {% assign rendered_years_probe = rendered_years_probe | append: year_label | append: "|" %}
+          {% if rendered_years != "" %}
+            {% assign rendered_years = rendered_years | append: "|" | append: year_label %}
+          {% else %}
+            {% assign rendered_years = year_label %}
+          {% endif %}
+        {% endunless %}
       <section class="pub-year-group" data-year-group="{{ year_label | escape }}">
         <h3 class="pub-year-heading" id="year-{{ year_label | slugify }}">{{ year_label }}</h3>
         <ol class="publications-list">
@@ -310,7 +323,7 @@
   url = {{ lb }}{{ direct_url }}{{ rb }}{% endif %}
 {{ rb }}{% endcapture %}
 
-    <li class="pub-item" data-type="{{ type_clean | escape }}" data-year="{{ year_clean | escape }}">
+    <li class="pub-item" data-type="{{ type_clean | escape }}" data-year="{{ year_clean | escape }}" data-authors="{{ citation.Authors | to_s | strip | escape }}">
       {% if style == "mla" or style == "chicago" %}
         {{ author_display }}. "{{ title_link }}."{{ venue_segment }}{% if year_clean != "" %} ({{ year_clean }}).{% endif %}
       {% elsif style == "harvard" %}
@@ -352,3 +365,16 @@
 {% else %}
 </ol>
 {% endif %}
+{% endcapture %}
+{% if group_by_year and include_year_nav and rendered_years != "" %}
+{% assign rendered_years_array = rendered_years | split: "|" %}
+<nav class="pub-year-nav" id="pub-year-nav" aria-label="Jump to publication year">
+  <span class="pub-year-nav-label">Jump to year</span>
+  <ul class="pub-year-nav-list">
+    {% for y in rendered_years_array %}
+    <li data-year-nav-item="{{ y | escape }}"><a class="pub-year-link" href="#year-{{ y | slugify }}">{{ y }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endif %}
+{{ publications_markup }}

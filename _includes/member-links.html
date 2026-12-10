@@ -1,0 +1,22 @@
+{% assign m = include.member %}
+{% assign links = m.links %}
+{% assign list_class = include.list_class | default: "icons member-icons" %}
+{% if links and (links.scholar or links.linkedin or links.github or links.orcid or links.website) %}
+<ul class="{{ list_class }}">
+  {% if links.scholar %}
+  <li><a href="{{ links.scholar }}" class="fas fa-graduation-cap" aria-label="{{ m.name | escape }} Google Scholar Profile" target="_blank" rel="noopener noreferrer"><span class="member-sr-only">Google Scholar</span></a></li>
+  {% endif %}
+  {% if links.linkedin %}
+  <li><a href="{{ links.linkedin }}" class="fab fa-linkedin" aria-label="{{ m.name | escape }} LinkedIn Profile" target="_blank" rel="noopener noreferrer"><span class="member-sr-only">LinkedIn</span></a></li>
+  {% endif %}
+  {% if links.github %}
+  <li><a href="{{ links.github }}" class="fab fa-github" aria-label="{{ m.name | escape }} GitHub Profile" target="_blank" rel="noopener noreferrer"><span class="member-sr-only">GitHub</span></a></li>
+  {% endif %}
+  {% if links.orcid %}
+  <li><a href="{{ links.orcid }}" class="fab fa-orcid" aria-label="{{ m.name | escape }} ORCID Profile" target="_blank" rel="noopener noreferrer"><span class="member-sr-only">ORCID</span></a></li>
+  {% endif %}
+  {% if links.website %}
+  <li><a href="{{ links.website }}" class="fas fa-globe" aria-label="{{ m.name | escape }} Personal Website" target="_blank" rel="noopener noreferrer"><span class="member-sr-only">Personal Website</span></a></li>
+  {% endif %}
+</ul>
+{% endif %}
