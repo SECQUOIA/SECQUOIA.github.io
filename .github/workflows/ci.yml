@@ -12,7 +12,8 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pin ubuntu-24.04 while AWS-hosted ubuntu-26.04 (20261207.23.1) lacks Ubuntu apt sources.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -208,7 +209,8 @@ jobs:
             "Convert and update references." >> $GITHUB_STEP_SUMMARY
 
   lint:
-    runs-on: ubuntu-latest
+    # Pin ubuntu-24.04 while AWS-hosted ubuntu-26.04 (20261207.23.1) lacks Ubuntu apt sources.
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
 
     steps:
