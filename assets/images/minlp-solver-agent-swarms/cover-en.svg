@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" xml:lang="en">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="cover-title" xml:lang="en">
+  <title id="cover-title">SECQUOIA cover for “Agent Swarms Doing Optimization Research: From Proofs to Solver Code”: coordinated agent nodes feed structured mathematics into an optimization solver verification loop.</title>
   <rect width="1200" height="630" fill="#202122"/>
   <text x="56" y="76" font-family="DejaVu Sans Condensed, sans-serif" font-size="22" font-weight="bold" fill="#ceb888">SECQUOIA  /  PURDUE</text>
-  <text x="56" y="165" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">When Agent Swarms</text>
-  <text x="56" y="229" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">Build Optimization</text>
-  <text x="56" y="293" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">Solvers</text>
-  <line x1="56" y1="367" x2="148" y2="367" stroke="#ceb888" stroke-width="2.5"/>
-  <text x="56" y="403" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">NEW MATHEMATICS · PAIRED BENCHMARKS</text>
-  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#77766f">SCIP  ·  DISCOPT  ·  MINLPLIB</text>
+  <text x="56" y="165" font-family="DejaVu Sans Condensed, sans-serif" font-size="46" font-weight="bold" fill="#f4f0e8">Agent Swarms Doing</text>
+  <text x="56" y="225" font-family="DejaVu Sans Condensed, sans-serif" font-size="46" font-weight="bold" fill="#f4f0e8">Optimization Research:</text>
+  <text x="56" y="285" font-family="DejaVu Sans Condensed, sans-serif" font-size="46" font-weight="bold" fill="#f4f0e8">From Proofs to Solver Code</text>
+  <line x1="56" y1="355" x2="148" y2="355" stroke="#ceb888" stroke-width="2.5"/>
+  <text x="56" y="391" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">TWO OPEN-SOURCE SOLVERS · SCIP &amp; DISCOPT</text>
+  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · PAIRED BENCHMARKS</text>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <!-- Subtle outer panel -->

@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" xml:lang="es">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="cover-title" xml:lang="es">
+  <title id="cover-title">Portada de SECQUOIA para «Enjambres de agentes investigan en optimización: de la demostración al código»: nodos de agentes coordinados incorporan resultados matemáticos estructurados en el ciclo de verificación de un solucionador de optimización.</title>
   <rect width="1200" height="630" fill="#202122"/>
   <text x="56" y="76" font-family="DejaVu Sans Condensed, sans-serif" font-size="22" font-weight="bold" fill="#ceb888">SECQUOIA  /  PURDUE</text>
-  <text x="56" y="165" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">Cuando los enjambres de</text>
-  <text x="56" y="229" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">agentes construyen</text>
-  <text x="56" y="293" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">solucionadores de</text>
-  <text x="56" y="357" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">optimización</text>
-  <line x1="56" y1="431" x2="148" y2="431" stroke="#ceb888" stroke-width="2.5"/>
-  <text x="56" y="467" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">MATEMÁTICA NUEVA · PRUEBAS PAREADAS</text>
-  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#77766f">SCIP  ·  DISCOPT  ·  MINLPLIB</text>
+  <text x="56" y="165" font-family="DejaVu Sans Condensed, sans-serif" font-size="44" font-weight="bold" fill="#f4f0e8">Enjambres de agentes</text>
+  <text x="56" y="225" font-family="DejaVu Sans Condensed, sans-serif" font-size="44" font-weight="bold" fill="#f4f0e8">investigan en optimización:</text>
+  <text x="56" y="285" font-family="DejaVu Sans Condensed, sans-serif" font-size="44" font-weight="bold" fill="#f4f0e8">de la demostración al código</text>
+  <line x1="56" y1="355" x2="148" y2="355" stroke="#ceb888" stroke-width="2.5"/>
+  <text x="56" y="391" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">DOS SOLUCIONADORES ABIERTOS · SCIP Y DISCOPT</text>
+  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · PRUEBAS PAREADAS</text>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <!-- Subtle outer panel -->

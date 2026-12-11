@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" xml:lang="ru">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="cover-title" xml:lang="ru">
+  <title id="cover-title">Обложка SECQUOIA к статье «Рои агентов развивают оптимизационные решатели: от доказательств к коду»: скоординированные агенты передают структурированную математику в цикл проверки оптимизационного решателя.</title>
   <rect width="1200" height="630" fill="#202122"/>
   <text x="56" y="76" font-family="DejaVu Sans Condensed, sans-serif" font-size="22" font-weight="bold" fill="#ceb888">SECQUOIA  /  PURDUE</text>
-  <text x="56" y="165" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">Когда рои агентов</text>
-  <text x="56" y="229" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">развивают решатели</text>
-  <text x="56" y="293" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">оптимизации</text>
-  <line x1="56" y1="367" x2="148" y2="367" stroke="#ceb888" stroke-width="2.5"/>
-  <text x="56" y="403" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">НОВАЯ МАТЕМАТИКА · ПАРНЫЕ ТЕСТЫ</text>
-  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#77766f">SCIP  ·  DISCOPT  ·  MINLPLIB</text>
+  <text x="56" y="165" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">Рои агентов развивают</text>
+  <text x="56" y="229" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">оптимизационные</text>
+  <text x="56" y="293" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">решатели: от</text>
+  <text x="56" y="357" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">доказательств к коду</text>
+  <line x1="56" y1="431" x2="148" y2="431" stroke="#ceb888" stroke-width="2.5"/>
+  <text x="56" y="467" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">ДВА ОТКРЫТЫХ РЕШАТЕЛЯ · SCIP И DISCOPT</text>
+  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · ПАРНЫЕ ТЕСТЫ</text>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <!-- Subtle outer panel -->
