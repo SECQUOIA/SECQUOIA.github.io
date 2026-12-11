@@ -58,7 +58,10 @@
 					{% include post-toc.html html=content lang=page.lang toc=page.toc %}
 				{%- endif -%}
 				{{ content }}
-				{% unless content contains '/news/' or content contains '/3-news.html' or page.url == '/404.html' %}
+				{%- assign canonical_news_href = '/news/' | relative_url | prepend: 'href="' | append: '"' -%}
+				{%- assign legacy_news_href = '/3-news.html' | relative_url | prepend: 'href="' | append: '"' -%}
+				{%- comment -%}Exact href="..." avoids suppressing the footer button when a post links to an external .../news/... URL; legacy /3-news.html check is a transitional guard for in-flight draft PRs.{%- endcomment -%}
+				{% unless content contains canonical_news_href or content contains legacy_news_href or page.url == '/404.html' %}
 				<ul class="actions">
 					<li><a href="{{ '/news/' | relative_url }}" class="button icon fa-arrow-left">{% case page.lang %}{% when 'es' %}Volver a Noticias{% when 'ko' %}소식 목록으로{% when 'ru' %}Назад к новостям{% else %}Back to News{% endcase %}</a></li>
 				</ul>
