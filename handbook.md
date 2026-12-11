@@ -86,17 +86,20 @@ Keep a running shared document that you update before each meeting. It does not 
 Before committing time to a direction, it helps to pressure-test it with questions like these (adapted from Eric Gilbert):
 
 **On impact:**
+
 - What difference will this work make if it succeeds?
 - Why is this one of the most important open problems in its area?
 - Whose engineering systems, decisions, or tools will work better because of this?
 - Will it inspire a new class of algorithms, methods, or software?
 
 **On whether anyone will care:**
+
 - Will other researchers cite it and build on it?
 - Will engineers or scientists actually use the methods or tools that come out of it?
 - Will it matter 10 or 20 years from now, when hardware and software have changed significantly?
 
 **On novelty and positioning:**
+
 - If you don't do this, who else might, and how soon?
 - What makes you and SECQUOIA uniquely positioned to do it well?
 - How does it advance beyond what existing solvers, algorithms, or frameworks already do?
