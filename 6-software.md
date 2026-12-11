@@ -94,7 +94,7 @@ redirect_from:
     </p>
     <ul class="actions">
       <li><a href="https://github.com/SECQUOIA/gdplib" class="button special" target="_blank" rel="noopener noreferrer">GDPLib GitHub</a></li>
-      <li><a href="https://gdplib.readthedocs.io/" class="button" target="_blank" rel="noopener noreferrer">Documentation</a></li>
+      <li><a href="https://github.com/SECQUOIA/gdplib/tree/main/gdplib" class="button" target="_blank" rel="noopener noreferrer">Browse Models</a></li>
     </ul>
   </div>
 </section>
@@ -114,7 +114,7 @@ redirect_from:
       <strong>Reference paper:</strong> Chen et al., &ldquo;Pyomo.GDP: an ecosystem for logic based modeling and optimization development,&rdquo; <em>Optimization and Engineering</em> 23, 607&ndash;642 (2022), <a href="https://doi.org/10.1007/s11081-021-09601-7" target="_blank" rel="noopener noreferrer">doi:10.1007/s11081-021-09601-7</a>.
     </p>
     <ul class="actions">
-      <li><a href="https://pyomo.readthedocs.io/en/stable/modeling_extensions/gdp/index.html" class="button special" target="_blank" rel="noopener noreferrer">Pyomo.GDP Docs</a></li>
+      <li><a href="https://pyomo.readthedocs.io/en/stable/explanation/modeling/gdp/index.html" class="button special" target="_blank" rel="noopener noreferrer">Pyomo.GDP Docs</a></li>
       <li><a href="https://pyomo.readthedocs.io/en/stable/explanation/solvers/gdpopt.html" class="button" target="_blank" rel="noopener noreferrer">GDPOpt Docs</a></li>
       <li><a href="https://github.com/Pyomo/pyomo/tree/main/pyomo/gdp" class="button" target="_blank" rel="noopener noreferrer">GitHub Source</a></li>
     </ul>
