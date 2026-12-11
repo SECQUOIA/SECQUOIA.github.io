@@ -39,7 +39,7 @@ SECQUOIA is built around active mentorship, intellectual curiosity, open-source 
 
 - **Collaborative Mentoring & Inclusion** — Researchers work closely with Prof. Bernal Neira and peers across chemical engineering, operations research, computer science, and physics, with regular individual advising, subgroup technical deep-dives, and inclusive community standards detailed on [Mission & Vision](/mission/) and [DEI and Outreach](/diversity/).
 - **Open Science & Reproducible Software** — We release documented, peer-reviewed software (`Pyomo.GDP`, `MindtPy`, `QUBO.jl`, `GDPLib`) and benchmark datasets (`QOBLIB`) so computational claims can be independently reproduced and extended.
-- **Responsible Use of AI & Computational Tools** — We study and use modern AI and agentic research tools transparently: human authors remain fully accountable for mathematical proofs, code correctness, experimental verification, citations, and scholarly writing, as illustrated in our [agentic research methodology](/ai-agents-can-already-do-research/).
+- **Responsible Use of AI & Computational Tools** — We study and use modern AI and agentic research tools transparently: human authors remain fully accountable for mathematical proofs, code correctness, experimental verification, citations, and scholarly writing, as detailed in our [AI-Use Policy](/ai-policy/) and illustrated in our [agentic research methodology](/ai-agents-can-already-do-research/).
 
 Meet our current researchers and alumni on [Members](/members/) and learn more about Prof. Bernal Neira on [Principal Investigator](/bernalde/).
 
