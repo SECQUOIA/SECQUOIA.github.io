@@ -1,0 +1,79 @@
+{%- assign featured_limit = 3 -%}
+{%- assign latest_limit = 3 -%}
+{%- assign featured_candidates = site.posts | where: "featured", true -%}
+{%- assign selected_urls = "|" -%}
+{%- assign selected_count = 0 -%}
+
+{%- capture featured_cards_html -%}
+  {%- for post in featured_candidates -%}
+    {%- if selected_count < featured_limit -%}
+      {%- assign url_token = "|" | append: post.url | append: "|" -%}
+      {%- unless selected_urls contains url_token -%}
+        {%- assign selected_urls = selected_urls | append: post.url | append: "|" -%}
+        {%- assign selected_count = selected_count | plus: 1 -%}
+        {%- include featured-card.html post=post -%}
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- if selected_count < featured_limit -%}
+    {%- for post in site.posts -%}
+      {%- if selected_count < featured_limit -%}
+        {%- assign url_token = "|" | append: post.url | append: "|" -%}
+        {%- unless selected_urls contains url_token -%}
+          {%- assign selected_urls = selected_urls | append: post.url | append: "|" -%}
+          {%- assign selected_count = selected_count | plus: 1 -%}
+          {%- include featured-card.html post=post -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- assign latest_count = 0 -%}
+{%- capture latest_items_html -%}
+  {%- for post in site.posts -%}
+    {%- if latest_count < latest_limit -%}
+      {%- assign url_token = "|" | append: post.url | append: "|" -%}
+      {%- unless selected_urls contains url_token -%}
+        {%- assign latest_count = latest_count | plus: 1 -%}
+        {%- capture post_kind -%}{% include post-kind.html kind=post.kind %}{%- endcapture -%}
+        {%- assign post_kind = post_kind | strip -%}
+        {%- capture post_kind_label -%}{% include post-kind-label.html kind=post_kind lang='en' %}{%- endcapture -%}
+        {%- assign post_kind_label = post_kind_label | strip -%}
+        <li class="home-latest__item" data-kind="{{ post_kind }}">
+          <span class="post-kind-badge post-kind-badge--{{ post_kind }}">{{ post_kind_label }}</span>
+          <a href="{{ post.url | relative_url }}" class="home-latest__link">{{ post.title | escape_once }}</a>
+          {% if post.date %}
+          <time class="home-latest__date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+          {% endif %}
+        </li>
+      {%- endunless -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if selected_count > 0 -%}
+<section id="featured" class="home-highlights" aria-labelledby="featured-heading">
+  <div class="inner">
+    <header class="major">
+      <h2 id="featured-heading">Featured Research Articles &amp; Latest News</h2>
+    </header>
+    <div class="home-highlights__grid">
+      {{ featured_cards_html }}
+    </div>
+    {%- if latest_count > 0 -%}
+    <div class="home-latest">
+      <p class="home-latest__label" id="home-latest-label">More recent updates</p>
+      <ul class="home-latest__list" aria-labelledby="home-latest-label">
+        {{ latest_items_html }}
+      </ul>
+    </div>
+    {%- endif -%}
+    <ul class="actions home-highlights__actions">
+      <li><a href="{{ '/news/' | relative_url }}" class="button next">All News &amp; Articles</a></li>
+      <li><a href="{{ '/news/?category=article' | relative_url }}" class="button">Research Articles</a></li>
+      <li><a href="{{ '/news/?category=tutorial' | relative_url }}" class="button">Tutorials</a></li>
+    </ul>
+  </div>
+</section>
+{%- endif -%}

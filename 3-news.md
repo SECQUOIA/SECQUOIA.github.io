@@ -6,8 +6,12 @@ nav-menu: true
 description: 'News, Tutorials, and Research Highlights'
 image: assets/images/update.webp
 banner_color: style7
+news_controls: true
 author: null
 show_tile: true
+permalink: /news/
+redirect_from:
+  - /3-news.html
 ---
 
 <!-- markdownlint-disable MD033 -->

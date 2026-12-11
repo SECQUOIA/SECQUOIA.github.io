@@ -5,73 +5,12 @@ image: assets/images/ideas.webp
 description: 'Research Themes, Representative Works, and Sponsors'
 nav-menu: true
 banner_color: style5
+permalink: /research/
+redirect_from:
+  - /5-research.html
 ---
 
 <!-- markdownlint-disable MD033 -->
-
-<style>
-.research-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
-  gap: 1.75rem;
-  margin-top: 1.5rem;
-}
-
-.research-card {
-  background: var(--fill);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1.75rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.research-card header.major {
-  margin-bottom: 1rem;
-}
-
-.research-card h3 {
-  margin-bottom: 0.4rem;
-}
-
-.research-evidence {
-  margin-top: 1rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-  font-size: 0.92rem;
-}
-
-.research-evidence p {
-  margin: 0 0 0.5rem;
-}
-
-.research-evidence p:last-child {
-  margin-bottom: 0;
-}
-
-.sponsors-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
-
-.sponsor-card {
-  background: var(--fill);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 1.35rem 1.5rem;
-}
-
-.sponsor-card h3 {
-  margin-bottom: 0.5rem;
-}
-
-.sponsor-card ul {
-  margin-bottom: 0;
-}
-</style>
 
 <section id="overview">
   <div class="inner">
@@ -94,7 +33,7 @@ banner_color: style5
         </div>
         <div class="research-evidence">
           <p><strong>Representative works:</strong> <a href="https://doi.org/10.1016/j.ejor.2025.07.016" target="_blank" rel="noopener noreferrer">50 Years of MINLP &amp; GDP (<em>EJOR</em>, 2026)</a> · <a href="https://doi.org/10.1021/acs.iecr.5c03172" target="_blank" rel="noopener noreferrer">Reaggregated Hull Reformulation (<em>IECR</em>, 2026)</a> · <a href="https://doi.org/10.1007/s10898-022-01178-4" target="_blank" rel="noopener noreferrer">Regularized OA (<em>J. Glob. Optim.</em>, 2022)</a></p>
-          <p><strong>Software &amp; articles:</strong> <a href="/6-software.html#mindtpy">MindtPy</a> · <a href="/6-software.html#pyomo-gdp">Pyomo.GDP</a> · <a href="{{ '/gdp-configuration-search/' | relative_url }}">Derivative-Free GDP Search</a></p>
+          <p><strong>Software &amp; articles:</strong> <a href="/software/#mindtpy">MindtPy</a> · <a href="/software/#pyomo-gdp">Pyomo.GDP</a> · <a href="{{ '/gdp-configuration-search/' | relative_url }}">Derivative-Free GDP Search</a></p>
         </div>
       </article>
 
@@ -109,7 +48,7 @@ banner_color: style5
         </div>
         <div class="research-evidence">
           <p><strong>Representative works:</strong> <a href="https://doi.org/10.1016/j.compchemeng.2024.108993" target="_blank" rel="noopener noreferrer">Logic-Based Discrete-Steepest Descent (<em>Comput. Chem. Eng.</em>, 2025)</a> · <a href="https://doi.org/10.1002/aic.70656" target="_blank" rel="noopener noreferrer">Ising Solvers for Process Optimization (<em>AIChE J.</em>, 2026)</a> · <a href="https://doi.org/10.1021/acs.iecr.7b04205" target="_blank" rel="noopener noreferrer">Simultaneous Design &amp; Control (<em>IECR</em>, 2018)</a></p>
-          <p><strong>Software &amp; articles:</strong> <a href="/6-software.html#gdplib">GDPLib</a> · <a href="{% post_url 2026-08-19-hda-revisited %}">Revisiting the HDA Process Synthesis Problem</a></p>
+          <p><strong>Software &amp; articles:</strong> <a href="/software/#gdplib">GDPLib</a> · <a href="{% post_url 2026-08-19-hda-revisited %}">Revisiting the HDA Process Synthesis Problem</a></p>
         </div>
       </article>
 
@@ -124,7 +63,7 @@ banner_color: style5
         </div>
         <div class="research-evidence">
           <p><strong>Representative works:</strong> <a href="https://doi.org/10.1038/s43588-026-00991-1" target="_blank" rel="noopener noreferrer">QOBLIB (<em>Nat. Comput. Sci.</em>, 2026)</a> · <a href="https://doi.org/10.1103/PhysRevApplied.23.014045" target="_blank" rel="noopener noreferrer">Superconducting Max-Cut Benchmark (<em>Phys. Rev. Appl.</em>, 2025)</a> · <a href="https://doi.org/10.22331/q-2024-12-11-1559" target="_blank" rel="noopener noreferrer">HamLib (<em>Quantum</em>, 2024)</a></p>
-          <p><strong>Software &amp; tutorials:</strong> <a href="/6-software.html#qubo-jl">QUBO.jl &amp; ToQUBO.jl</a> · <a href="/6-software.html#benchmarks">QOBLIB &amp; HamLib</a> · <a href="/cbctq2026-tutorial/">Quantum OR Tutorial</a></p>
+          <p><strong>Software &amp; tutorials:</strong> <a href="/software/#qubo-jl">QUBO.jl &amp; ToQUBO.jl</a> · <a href="/software/#benchmarks">QOBLIB &amp; HamLib</a> · <a href="/cbctq2026-tutorial/">Quantum OR Tutorial</a></p>
         </div>
       </article>
 
@@ -154,7 +93,7 @@ banner_color: style5
         </div>
         <div class="research-evidence">
           <p><strong>Representative works:</strong> <a href="https://doi.org/10.1080/10556788.2026.2702926" target="_blank" rel="noopener noreferrer">QUBO.jl (<em>Optim. Methods Softw.</em>, 2026)</a> · <a href="https://doi.org/10.1007/s11081-021-09601-7" target="_blank" rel="noopener noreferrer">Pyomo.GDP (<em>Optim. Eng.</em>, 2022)</a> · <a href="https://doi.org/10.1016/B978-0-444-64241-7.50144-0" target="_blank" rel="noopener noreferrer">MindtPy (<em>PSE</em>, 2018)</a></p>
-          <p><strong>Explore packages:</strong> <a href="/6-software.html">All SECQUOIA Software &amp; Benchmarks</a> · <a href="https://github.com/SECQUOIA" target="_blank" rel="noopener noreferrer">SECQUOIA GitHub</a></p>
+          <p><strong>Explore packages:</strong> <a href="/software/">All SECQUOIA Software &amp; Benchmarks</a> · <a href="https://github.com/SECQUOIA" target="_blank" rel="noopener noreferrer">SECQUOIA GitHub</a></p>
         </div>
       </article>
     </div>
@@ -200,9 +139,9 @@ banner_color: style5
 <section>
   <div class="inner">
     <ul class="actions">
-      <li><a href="/4-publications.html" class="button special">Browse Publications</a></li>
-      <li><a href="/6-software.html" class="button">Open-Source Software</a></li>
-      <li><a href="/2-members.html" class="button">Meet the Team</a></li>
+      <li><a href="/publications/" class="button special">Browse Publications</a></li>
+      <li><a href="/software/" class="button">Open-Source Software</a></li>
+      <li><a href="/members/" class="button">Meet the Team</a></li>
       <li><a href="/join/" class="button">Join Us / Collaborate</a></li>
       <li><a href="/#launch" class="button icon fa-arrow-left">Go back to launch page</a></li>
     </ul>

@@ -15,10 +15,9 @@ lang: ko
 translation_key: gdp-configuration-search
 nav-menu: false
 show_tile: false
+article_styles: true
+reference_previews: true
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *미분 정보가 필요 없는 최적화로 공정 모델과 시뮬레이터에서 장치 선택을 비교하는 방법*
 

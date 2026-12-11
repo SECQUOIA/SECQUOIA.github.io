@@ -1,0 +1,23 @@
+// Principal Investigator page layout (1-bernalde.md).
+
+.profile-image {
+  float: left;
+  width: 25%;
+  height: auto;
+  margin: 0 20px 10px 0;
+  border-radius: 5px;
+}
+
+.profile-intro::after {
+  display: block;
+  clear: both;
+  content: "";
+}
+
+@media screen and (max-width: 736px) {
+  .profile-image {
+    float: none;
+    width: min(100%, 18rem);
+    margin: 0 auto 1.5rem;
+  }
+}

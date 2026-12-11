@@ -4,12 +4,12 @@ title: Revisiting the HDA Process Synthesis Problem
 description: 'A decade-long road from a GAMS internship to the certified global optimum of one of process synthesis'' founding models'
 image: assets/images/posts/hda-superstructure.webp
 date: 2026-08-19 08:00:00 -0400
+mathjax: true
+kind: article
+featured: true
 ---
 
 <!-- markdownlint-disable MD033 -->
-
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-<style>.math { overflow-x: auto; }</style>
 
 *A decade with the hydrodealkylation process: from a visit to GAMS within a visit to CMU and a feasibility pump for convex MINLP, through a disjunctive reformulation, to the global optimum that the canonical model file never mentioned.*
 
@@ -254,4 +254,4 @@ The next models should not have to wait that long.
 Figure from Yunshan Liu, "HDA Process Synthesis Implementation in GDP.Pyomo," CMU, October 2020.
 Verification discipline borrowed from the oldest trick in numerical analysis: when in doubt, evaluate the residuals yourself.*
 
-[Back to News](/3-news.html){: .button .icon .fa-arrow-left }
+[Back to News](/news/){: .button .icon .fa-arrow-left }

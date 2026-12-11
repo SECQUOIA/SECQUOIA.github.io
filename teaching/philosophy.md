@@ -39,4 +39,4 @@ Teaching in SECQUOIA is tightly coupled with our research and open-science commi
 
 We continually refine our courses through student feedback, pedagogical training, and collaboration with institutional teaching centers. Inquiries regarding course materials, guest tutorials, or educational collaborations are welcome via the [contact form below](#contact).
 
-[Go back to Teaching Page](/7-teaching.html#philosophy){: .button .icon .fa-arrow-left }
+[Go back to Teaching Page](/teaching/#philosophy){: .button .icon .fa-arrow-left }
