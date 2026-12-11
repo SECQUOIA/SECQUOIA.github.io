@@ -9,23 +9,6 @@ banner_color: style4
 
 <!-- markdownlint-disable MD033 -->
 
-<style>
-.software-meta {
-  font-size: 0.92rem;
-  color: var(--fg-light);
-  margin-bottom: 1rem;
-}
-
-.software-citation {
-  font-size: 0.92rem;
-  padding: 0.85rem 1.1rem;
-  background: var(--fill);
-  border-left: 3px solid var(--highlight);
-  border-radius: 4px;
-  margin: 1rem 0 1.25rem;
-}
-</style>
-
 <section id="overview">
   <div class="inner">
     <header class="major">

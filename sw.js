@@ -6,11 +6,6 @@ const urlsToCache = [
   '{{ "/" | relative_url }}',
   '{{ "/assets/css/main.css" | relative_url }}',
   '{{ "/assets/js/main.js" | relative_url }}',
-  '{{ "/assets/js/jquery.min.js" | relative_url }}',
-  '{{ "/assets/js/util.js" | relative_url }}',
-  '{{ "/assets/js/skel.min.js" | relative_url }}',
-  '{{ "/assets/js/jquery.scrolly.min.js" | relative_url }}',
-  '{{ "/assets/js/jquery.scrollex.min.js" | relative_url }}',
   '{{ "/assets/images/group2025.webp" | relative_url }}'
 ];
 

@@ -104,9 +104,6 @@ exclude:
 - assets/images/posts/*.png
 - assets/images/*.jpeg
 - assets/images/banner*.jpg
-- assets/images/banner-resized*.webp
 - assets/images/book.png
 - assets/images/conference.jpg
-- assets/images/group2024.jpg
 - assets/images/profile.png
-- assets/images/profile_new.png
