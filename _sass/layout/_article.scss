@@ -482,6 +482,7 @@ $gold-bold: #d4c294;
   }
 
   .table-scroll {
+    position: relative;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 
@@ -610,6 +611,7 @@ $gold-bold: #d4c294;
   }
 
   .catalog-scroll {
+    position: relative;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
 
@@ -693,6 +695,7 @@ $gold-bold: #d4c294;
   margin: -1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
 }
