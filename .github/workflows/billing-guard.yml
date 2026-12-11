@@ -20,6 +20,10 @@ on:
     - cron: '30 7 * * *'   # daily, 07:30 UTC
   workflow_dispatch:
 
+concurrency:
+  group: billing-guard
+  cancel-in-progress: false
+
 permissions:
   contents: read
   issues: write
@@ -171,10 +175,62 @@ jobs:
         run: |
           set -euo pipefail
           MARKER="<!-- billing-guard -->"
+          PAID_MARKER="<!-- billing-guard-paid -->"
           TITLE="Billable GitHub usage or Actions quota warning on ${ORG}"
+
+          gh api --paginate "repos/${GH_REPO}/issues?state=open&per_page=100" \
+            | jq -s 'add // []' > open_issues.json
+
+          MATCH_JSON=$(jq -c \
+            --arg title "$TITLE" \
+            --arg marker "$MARKER" \
+            --arg paid_marker "$PAID_MARKER" \
+            --arg period "${YEAR}-${MONTH}" \
+            --arg org "$ORG" '
+            [
+              .[]
+              | select(
+                  (has("pull_request") | not) and
+                  (.user.login // "") == "github-actions[bot]" and
+                  (.title // "") == $title and
+                  ((.body // "") | contains($marker))
+                )
+              | (
+                  [
+                    (.body // "")
+                    | capture("\\*\\*\\$(?<usd>[0-9]+(?:\\.[0-9]+)?)\\*\\*\\s+net billable usage")?
+                    | .usd
+                  ] | first // ""
+                ) as $usd
+              | ((.body // "") | contains("have accrued on `\($org)` in \($period).")) as $same_period
+              | (
+                  (((.body // "") | contains($paid_marker)) | not) and
+                  (((.body // "") | contains("### Net Billable Usage")) | not) and
+                  ($usd != "" and ($usd | tonumber) == 0)
+                ) as $unpaid_quota_only
+              | select($same_period or $unpaid_quota_only)
+              | {
+                  number: .number,
+                  same_period: $same_period,
+                  had_paid: ($unpaid_quota_only | not)
+                }
+            ]
+            | (
+                (map(select(.same_period)) | .[0]) //
+                .[0] //
+                empty
+              )
+          ' open_issues.json)
+
+          EXISTING=$(jq -r '.number // empty' <<< "$MATCH_JSON")
+          EXISTING_HAD_PAID=$(jq -r 'if .had_paid then "true" else "false" end' <<< "$MATCH_JSON")
+          CURRENT_HAS_PAID=$(awk "BEGIN{print (${TOTAL} > 0) ? \"true\" : \"false\"}")
 
           {
             echo "$MARKER"
+            if [ "$CURRENT_HAS_PAID" = "true" ] || [ "$EXISTING_HAD_PAID" = "true" ]; then
+              echo "$PAID_MARKER"
+            fi
             echo
             echo "**\$${TOTAL}** net billable usage and" \
               "**${EQUIV_MINUTES} / ${QUOTA_ACTIONS_MINUTES}**" \
@@ -214,44 +270,6 @@ jobs:
               "by the Billing Guard workflow._"
           } > body.md
 
-          EXISTING=$(gh issue list --repo "${GH_REPO}" --state open \
-                       --limit 100 \
-                       --json number,title,body,author \
-                     | jq -r \
-                       --arg title "$TITLE" \
-                       --arg marker "$MARKER" \
-                       --arg period "${YEAR}-${MONTH}" '
-                       [
-                         .[]
-                         | select(
-                             (.title // "") == $title and
-                             ((.body // "") | contains($marker)) and
-                             (
-                               (.author.is_bot // false) == true and
-                               (
-                                 (.author.login // "") == "app/github-actions" or
-                                 (.author.login // "") == "github-actions" or
-                                 (.author.login // "") == "github-actions[bot]"
-                               )
-                             ) and
-                             (
-                               ((.body // "") | contains("have accrued on `\(env.ORG)` in \($period).")) or
-                               (
-                                 (((.body // "") | contains("### Net Billable Usage")) | not) and
-                                 (
-                                   [
-                                     (.body // "")
-                                     | capture("\\*\\*\\$(?<usd>[0-9]+(?:\\.[0-9]+)?)\\*\\*\\s+net billable usage")?
-                                     | .usd
-                                   ] | first // ""
-                                 ) as $usd
-                                 | ($usd != "" and ($usd | tonumber) == 0)
-                               )
-                             )
-                           )
-                       ] | .[0].number // empty
-                     ')
-
           if [ -n "$EXISTING" ]; then
             gh issue edit --repo "${GH_REPO}" "$EXISTING" --body-file body.md
             echo "Updated existing issue #${EXISTING}"
@@ -273,6 +291,7 @@ jobs:
         run: |
           set -euo pipefail
           MARKER="<!-- billing-guard -->"
+          PAID_MARKER="<!-- billing-guard-paid -->"
           TITLE="Billable GitHub usage or Actions quota warning on ${ORG}"
           CLEAN_MARKER="<!-- billing-guard-clean:${YEAR}-${MONTH} -->"
           BILLING_URL="https://github.com/organizations/${ORG}/settings/billing"
@@ -282,7 +301,8 @@ jobs:
 
           jq -c \
             --arg title "$TITLE" \
-            --arg marker "$MARKER" '
+            --arg marker "$MARKER" \
+            --arg paid_marker "$PAID_MARKER" '
             .[]
             | select(
                 (has("pull_request") | not) and
@@ -305,52 +325,76 @@ jobs:
                 ] | first // ""
               ) as $period
             | ((.body // "") | contains("### Net Billable Usage")) as $has_breakdown
+            | ((.body // "") | contains($paid_marker)) as $has_paid_marker
             | {
                 number: .number,
                 usd: $usd,
                 period: $period,
                 has_positive_usd: (($usd != "") and (($usd | tonumber) > 0)),
-                can_auto_close: (($usd != "") and (($usd | tonumber) == 0) and ($has_breakdown | not))
+                has_paid_marker: $has_paid_marker,
+                can_auto_close: (
+                  ($usd != "") and
+                  (($usd | tonumber) == 0) and
+                  ($has_breakdown | not) and
+                  ($has_paid_marker | not)
+                )
               }
           ' open_issues.json > matched_alerts.jsonl
 
-          while IFS= read -r item; do
+          FAILED=0
+          while IFS= read -r item <&3; do
             [ -n "$item" ] || continue
             ISSUE_NUM=$(jq -r '.number' <<< "$item")
             CAN_CLOSE=$(jq -r '.can_auto_close' <<< "$item")
             HAS_POSITIVE_USD=$(jq -r '.has_positive_usd' <<< "$item")
+            HAS_PAID_MARKER=$(jq -r '.has_paid_marker' <<< "$item")
             RECORDED_USD=$(jq -r '.usd' <<< "$item")
             RECORDED_PERIOD=$(jq -r '.period' <<< "$item")
 
-            if [ "$CAN_CLOSE" = "true" ]; then
-              {
-                echo "$CLEAN_MARKER"
-                echo
-                echo "Billing Guard check for **${YEAR}-${MONTH}** is clean on \`${ORG}\`:" \
-                  "**\$${TOTAL}** net billable usage and" \
-                  "**${EQUIV_MINUTES} / ${QUOTA_ACTIONS_MINUTES}**" \
-                  "private-repo equivalent Actions minutes ([workflow run](${RUN_URL}))."
-                echo
-                echo "This alert recorded **\$0** net billable usage (Actions quota warning only);" \
-                  "closing automatically now that monthly usage is back within limits."
-              } > reconcile_comment.md
+            if ! gh api --paginate "repos/${GH_REPO}/issues/${ISSUE_NUM}/comments?per_page=100" \
+                   | jq -s 'add // []' > issue_comments.json; then
+              echo "::warning::Failed to read comments for issue #${ISSUE_NUM}"
+              FAILED=1
+              continue
+            fi
 
-              gh issue comment --repo "${GH_REPO}" "${ISSUE_NUM}" \
-                --body-file reconcile_comment.md
-              gh issue close --repo "${GH_REPO}" "${ISSUE_NUM}" --reason completed
+            ALREADY_NOTED=$(jq -r --arg marker "$CLEAN_MARKER" '
+              any(
+                .[];
+                (.user.login // "") == "github-actions[bot]" and
+                ((.body // "") | contains($marker))
+              )
+            ' issue_comments.json)
+
+            if [ "$CAN_CLOSE" = "true" ]; then
+              if [ "$ALREADY_NOTED" != "true" ]; then
+                {
+                  echo "$CLEAN_MARKER"
+                  echo
+                  echo "Billing Guard check for **${YEAR}-${MONTH}** is clean on \`${ORG}\`:" \
+                    "**\$${TOTAL}** net billable usage and" \
+                    "**${EQUIV_MINUTES} / ${QUOTA_ACTIONS_MINUTES}**" \
+                    "private-repo equivalent Actions minutes ([workflow run](${RUN_URL}))."
+                  echo
+                  echo "This alert recorded **\$0** net billable usage (Actions quota warning only);" \
+                    "closing automatically now that monthly usage is back within limits."
+                } > reconcile_comment.md
+
+                if ! gh issue comment --repo "${GH_REPO}" "${ISSUE_NUM}" \
+                       --body-file reconcile_comment.md; then
+                  echo "::warning::Failed to post close comment on issue #${ISSUE_NUM}"
+                  FAILED=1
+                  continue
+                fi
+              fi
+
+              if ! gh issue close --repo "${GH_REPO}" "${ISSUE_NUM}" --reason completed; then
+                echo "::warning::Failed to close resolved alert issue #${ISSUE_NUM}"
+                FAILED=1
+                continue
+              fi
               echo "Closed resolved quota-only alert issue #${ISSUE_NUM}"
             else
-              gh api --paginate "repos/${GH_REPO}/issues/${ISSUE_NUM}/comments?per_page=100" \
-                | jq -s 'add // []' > issue_comments.json
-
-              ALREADY_NOTED=$(jq -r --arg marker "$CLEAN_MARKER" '
-                any(
-                  .[];
-                  (.user.login // "") == "github-actions[bot]" and
-                  ((.body // "") | contains($marker))
-                )
-              ' issue_comments.json)
-
               if [ "$ALREADY_NOTED" = "true" ]; then
                 echo "Issue #${ISSUE_NUM} already has a ${YEAR}-${MONTH} clean-month update; leaving open."
                 continue
@@ -360,6 +404,8 @@ jobs:
                 PRIOR_DETAIL="recorded prior net billable usage (**\$${RECORDED_USD}** in ${RECORDED_PERIOD})"
               elif [ "$HAS_POSITIVE_USD" = "true" ]; then
                 PRIOR_DETAIL="recorded prior net billable usage (**\$${RECORDED_USD}**)"
+              elif [ "$HAS_PAID_MARKER" = "true" ]; then
+                PRIOR_DETAIL="previously recorded non-zero net billable usage in its alert history"
               else
                 PRIOR_DETAIL="could not be verified as a \$0 quota-only alert from its body"
               fi
@@ -377,11 +423,19 @@ jobs:
                   "[GitHub Billing](${BILLING_URL}), close this issue manually."
               } > reconcile_comment.md
 
-              gh issue comment --repo "${GH_REPO}" "${ISSUE_NUM}" \
-                --body-file reconcile_comment.md
+              if ! gh issue comment --repo "${GH_REPO}" "${ISSUE_NUM}" \
+                     --body-file reconcile_comment.md; then
+                echo "::warning::Failed to post status update on issue #${ISSUE_NUM}"
+                FAILED=1
+                continue
+              fi
               echo "Posted ${YEAR}-${MONTH} clean-month status update on issue #${ISSUE_NUM} (left open)"
             fi
-          done < matched_alerts.jsonl
+          done 3< matched_alerts.jsonl
+
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
 
       - name: Report clean
         if: steps.usage.outputs.status == 'clean'
