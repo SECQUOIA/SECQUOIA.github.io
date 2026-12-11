@@ -254,4 +254,4 @@ The next models should not have to wait that long.
 Figure from Yunshan Liu, "HDA Process Synthesis Implementation in GDP.Pyomo," CMU, October 2020.
 Verification discipline borrowed from the oldest trick in numerical analysis: when in doubt, evaluate the residuals yourself.*
 
-[Back to News](/3-news.html){: .button .icon .fa-arrow-left }
+[Back to News](/news/){: .button .icon .fa-arrow-left }

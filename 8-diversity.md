@@ -5,7 +5,9 @@ image: assets/images/diversity.webp
 description: 'Fostering Inclusion and Broadening Participation in Science and Engineering'
 nav-menu: true
 banner_color: style8
+permalink: /diversity/
 redirect_from:
+  - /8-diversity.html
   - /files/diversity.html
 ---
 

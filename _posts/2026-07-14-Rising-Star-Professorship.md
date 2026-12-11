@@ -12,4 +12,4 @@ As part of this recognition, Prof. Bernal Neira has been appointed the **Mitchel
 
 Congratulations to Prof. Bernal Neira and the entire SECQUOIA group!
 
-[Back to News](/3-news.html){: .button .icon .fa-arrow-left }
+[Back to News](/news/){: .button .icon .fa-arrow-left }

@@ -4,7 +4,7 @@ require "nokogiri"
 
 root = File.expand_path("..", __dir__)
 site = ARGV[0] ? File.expand_path(ARGV[0]) : File.join(root, "_site")
-page = Nokogiri::HTML(File.read(File.join(site, "4-publications.html")))
+page = Nokogiri::HTML(File.read(File.join(site, "publications/index.html")))
 links = page.css("#main ol a[href]")
 abort "No publication links found" if links.empty?
 
@@ -79,7 +79,7 @@ abort "Both direct links and fallbacks must be exercised" unless direct_count.po
 puts "Verified #{direct_count} direct DOI/URL/arXiv links and #{scholar_count} Scholar fallbacks"
 
 bibtex_blocks = page.css("details.pub-bibtex pre code").map(&:text)
-abort "Expected BibTeX blocks on 4-publications.html" if bibtex_blocks.empty?
+abort "Expected BibTeX blocks on publications/index.html" if bibtex_blocks.empty?
 seen_keys = {}
 bibtex_types = Hash.new(0)
 bibtex_blocks.each_with_index do |bib, idx|

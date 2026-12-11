@@ -3,7 +3,7 @@
 #    section between #one and #launch with valid heading order, dates, descriptions,
 #    reading times, multilingual links, recent non-featured updates, WebP thumbnails,
 #    and preserved /assets/images/group2025.jpg OG/Twitter image.
-# 2. News & Articles hub (3-news.html) loads deferred /assets/js/news.js in <head>,
+# 2. News & Articles hub (news/index.html) loads deferred /assets/js/news.js in <head>,
 #    keeps #news-controls hidden by default for no-JS degradation, renders accurate
 #    category badges/counts and multilingual links, and preserves existing permalinks.
 # 3. Long-form posts and translated articles render localized reading times without
@@ -14,7 +14,7 @@
 #    TOC threshold/override branches (< 4, >= 4, toc: true, toc: false), and Korean reading
 #    speed calibration.
 # 5. When Node is available (and required in CI), executes test/news_js_test.js against
-#    the built _site/assets/js/news.js and _site/3-news.html.
+#    the built _site/assets/js/news.js and _site/news/index.html.
 require "jekyll"
 require "nokogiri"
 require "open3"
@@ -118,55 +118,55 @@ if featured
   end
 end
 
-# 2. News & Articles hub (3-news.html)
-news_path = File.join(site, "3-news.html")
+# 2. News & Articles hub (news/index.html)
+news_path = File.join(site, "news/index.html")
 abort "Built news page not found: #{news_path}" unless File.file?(news_path)
 news = Nokogiri::HTML(File.read(news_path))
 
-errors << "3-news.html: unexpected inline <style> inside <body>" unless news.css("body style").empty?
-errors << "3-news.html: unexpected <script> inside <main>" unless news.css("main script").empty?
+errors << "news/index.html: unexpected inline <style> inside <body>" unless news.css("body style").empty?
+errors << "news/index.html: unexpected <script> inside <main>" unless news.css("main script").empty?
 unless news.at_css('head script[defer][src$="/assets/js/news.js"]')
-  errors << "3-news.html: missing deferred /assets/js/news.js in <head>"
+  errors << "news/index.html: missing deferred /assets/js/news.js in <head>"
 end
 unless File.file?(File.join(site, "assets/js/news.js"))
   errors << "Built site missing assets/js/news.js"
 end
 unless news.at_css("section#two.tiles.news-tiles")
-  errors << "3-news.html: missing <section id=\"two\" class=\"tiles news-tiles\">"
+  errors << "news/index.html: missing <section id=\"two\" class=\"tiles news-tiles\">"
 end
 
 news_controls = news.at_css("#news-controls")
 if news_controls.nil?
-  errors << "3-news.html: missing #news-controls"
+  errors << "news/index.html: missing #news-controls"
 else
-  errors << "3-news.html: #news-controls must carry hidden attribute for no-JS degradation" unless news_controls.key?("hidden")
+  errors << "news/index.html: #news-controls must carry hidden attribute for no-JS degradation" unless news_controls.key?("hidden")
   expected_filters = %w[all article tutorial news]
   filter_btns = news_controls.css(".news-filter-btn")
   actual_filters = filter_btns.map { |b| b["data-filter"].to_s }
   unless actual_filters == expected_filters
-    errors << "3-news.html: filter buttons #{actual_filters.inspect} != expected #{expected_filters.inspect}"
+    errors << "news/index.html: filter buttons #{actual_filters.inspect} != expected #{expected_filters.inspect}"
   end
   filter_btns.each do |btn|
-    errors << "3-news.html: filter button #{btn['data-filter'].inspect} missing aria-controls=\"two\"" unless btn["aria-controls"] == "two"
+    errors << "news/index.html: filter button #{btn['data-filter'].inspect} missing aria-controls=\"two\"" unless btn["aria-controls"] == "two"
   end
-  errors << "3-news.html: missing #news-filter-status[aria-live=\"polite\"]" unless news_controls.at_css('#news-filter-status[aria-live="polite"]')
-  errors << "3-news.html: missing button#news-reset-filters[hidden]" unless news_controls.at_css("button#news-reset-filters[hidden]")
+  errors << "news/index.html: missing #news-filter-status[aria-live=\"polite\"]" unless news_controls.at_css('#news-filter-status[aria-live="polite"]')
+  errors << "news/index.html: missing button#news-reset-filters[hidden]" unless news_controls.at_css("button#news-reset-filters[hidden]")
 end
-errors << "3-news.html: missing #news-empty-state[hidden]" unless news.at_css("#news-empty-state[hidden]")
+errors << "news/index.html: missing #news-empty-state[hidden]" unless news.at_css("#news-empty-state[hidden]")
 
 tiles = news.css("section#two article.news-tile")
-errors << "3-news.html: expected >= 18 news tiles, found #{tiles.length}" if tiles.length < 18
+errors << "news/index.html: expected >= 18 news tiles, found #{tiles.length}" if tiles.length < 18
 counts_by_kind = Hash.new(0)
 tiles.each_with_index do |tile, idx|
   kind = tile["data-kind"].to_s
   unless %w[article tutorial news].include?(kind)
-    errors << "3-news.html: tile ##{idx + 1} has invalid data-kind #{kind.inspect}"
+    errors << "news/index.html: tile ##{idx + 1} has invalid data-kind #{kind.inspect}"
   end
   counts_by_kind[kind] += 1
-  errors << "3-news.html: tile ##{idx + 1} missing visible category badge" unless tile.at_css(".news-tile-badge--#{kind}")
-  errors << "3-news.html: tile ##{idx + 1} missing <time datetime>" unless tile.at_css("time[datetime]")
+  errors << "news/index.html: tile ##{idx + 1} missing visible category badge" unless tile.at_css(".news-tile-badge--#{kind}")
+  errors << "news/index.html: tile ##{idx + 1} missing <time datetime>" unless tile.at_css("time[datetime]")
   img = tile.at_css(".image img")
-  errors << "3-news.html: decorative tile ##{idx + 1} image should use empty alt=\"\"" if img && !img["alt"].to_s.empty?
+  errors << "news/index.html: decorative tile ##{idx + 1} image should use empty alt=\"\"" if img && !img["alt"].to_s.empty?
 end
 
 if news_controls
@@ -180,7 +180,7 @@ if news_controls
     btn = news_controls.at_css(".news-filter-btn[data-filter=\"#{key}\"]")
     count_txt = btn&.at_css(".news-filter-count")&.text.to_s.strip
     unless count_txt == "(#{count})"
-      errors << "3-news.html: filter button #{key} count #{count_txt.inspect} != expected \"(#{count})\""
+      errors << "news/index.html: filter button #{key} count #{count_txt.inspect} != expected \"(#{count})\""
     end
   end
 end
@@ -188,23 +188,24 @@ end
 article_languages = YAML.load_file(File.join(root, "_data/article_languages.yml"))
 multilingual_tiles = news.css('article.news-tile[data-multilingual="true"]')
 unless multilingual_tiles.length >= article_languages.length
-  errors << "3-news.html: expected >= #{article_languages.length} multilingual tiles, found #{multilingual_tiles.length}"
+  errors << "news/index.html: expected >= #{article_languages.length} multilingual tiles, found #{multilingual_tiles.length}"
 end
 multilingual_tiles.each do |tile|
-  errors << "3-news.html: multilingual tile missing language count badge" unless tile.at_css(".news-tile-badge--multilingual")
+  errors << "news/index.html: multilingual tile missing language count badge" unless tile.at_css(".news-tile-badge--multilingual")
   lang_links = tile.css(".news-tile-lang-link[href][lang][hreflang]")
-  errors << "3-news.html: multilingual tile expected >= 2 language links, found #{lang_links.length}" if lang_links.length < 2
+  errors << "news/index.html: multilingual tile expected >= 2 language links, found #{lang_links.length}" if lang_links.length < 2
   lang_links.each do |link|
     aria = link["aria-label"].to_s
     visible = link.text.strip
     unless !aria.empty? && aria.start_with?(visible)
-      errors << "3-news.html: multilingual link #{visible.inspect} missing contextual aria-label starting with visible label"
+      errors << "news/index.html: multilingual link #{visible.inspect} missing contextual aria-label starting with visible label"
     end
   end
 end
 
 # Existing post permalinks remain intact (kind: must not alter Jekyll URLs)
 %w[
+  news/index.html
   3-news.html
   2026/08/19/hda-revisited.html
   2026/09/21/CBCTQ-2026-Tutorial.html
@@ -408,7 +409,7 @@ errors << "reading-time.html: expected 150 English words -> 1 min, got #{en_150.
 errors << "reading-time.html: expected minimum 1 min read, got #{en_min.inspect}" unless en_min == "1 min read"
 
 abort errors.join("\n") unless errors.empty?
-puts "Verified Wave 2B homepage highlights, 3-news.html category hub (#{tiles.length} posts), reading aids across #{long_form_specs.length} long-form pages, and Liquid fallback/TOC/WPM fixtures"
+puts "Verified Wave 2B homepage highlights, news/index.html category hub (#{tiles.length} posts), reading aids across #{long_form_specs.length} long-form pages, and Liquid fallback/TOC/WPM fixtures"
 
 # 5. Live JS behavioral suite via Node (enforced in CI, opportunistic in minimal Ruby-only containers)
 node_bin = ENV["PATH"].to_s.split(File::PATH_SEPARATOR).map { |d| File.join(d, "node") }.find { |p| File.executable?(p) }

@@ -48,8 +48,8 @@ if visible_download_buttons.empty?
   errors << "files/cv.html missing visible Download / Open PDF button outside <object>"
 end
 
-back_links = doc.css('a.button[href*="1-bernalde.html"]').select { |link| link.ancestors("object").empty? }
-errors << "files/cv.html missing Go back link to /1-bernalde.html" if back_links.empty?
+back_links = doc.css('a.button[href$="/bernalde/"]').select { |link| link.ancestors("object").empty? }
+errors << "files/cv.html missing Go back link to /bernalde/" if back_links.empty?
 
 abort errors.join("\n") unless errors.empty?
 puts "Verified files/cv.html uses a native PDF embed without Adobe View SDK"

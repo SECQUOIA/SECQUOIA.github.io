@@ -1,14 +1,14 @@
 'use strict';
 
 // Behavioral regression test for assets/js/news.js against the real built
-// _site/3-news.html and _site/index.html category cross-links.
+// _site/news/index.html and _site/index.html category cross-links.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const rootDir = path.resolve(__dirname, '..');
 const siteDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(rootDir, '_site');
-const newsHtmlPath = path.join(siteDir, '3-news.html');
+const newsHtmlPath = path.join(siteDir, 'news/index.html');
 const homeHtmlPath = path.join(siteDir, 'index.html');
 const scriptPath = path.join(siteDir, 'assets/js/news.js');
 
@@ -113,7 +113,7 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.match(
     newsHtml,
     /<section\b[^>]*\bid="two"[^>]*\bclass="[^"]*\bnews-tiles\b/,
-    'Built 3-news.html must render <section id="two" class="... news-tiles ...">'
+    'Built news/index.html must render <section id="two" class="... news-tiles ...">'
   );
 
   const root = createElement('body');
@@ -169,7 +169,7 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   const replaceCalls = [];
   const winListeners = {};
   const locationObj = {
-    pathname: '/3-news.html',
+    pathname: '/news/',
     search: initialSearch,
     hash: initialHash,
   };
@@ -222,7 +222,7 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   const ctrl = newsApi.initNews(env);
   const total = env.corpusCounts.all;
 
-  assert.ok(total >= 18, `expected >= 18 posts on 3-news.html, got ${total}`);
+  assert.ok(total >= 18, `expected >= 18 posts on news/index.html, got ${total}`);
   assert.ok((env.corpusCounts.article || 0) >= 3, 'expected >= 3 research articles');
   assert.ok((env.corpusCounts.tutorial || 0) >= 2, 'expected >= 2 tutorials');
   assert.ok((env.corpusCounts.news || 0) >= 13, 'expected >= 13 group news posts');
@@ -266,7 +266,7 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.equal(env.doc.querySelectorAll('.news-tile:not([hidden])').length, env.corpusCounts.tutorial);
   assert.equal(env.statusEl.textContent, `Showing ${env.corpusCounts.tutorial} of ${total} posts (category: Tutorials).`);
   assert.equal(env.replaceCalls.length, 1);
-  assert.equal(env.replaceCalls[0], '/3-news.html?category=tutorial&utm_source=home#two');
+  assert.equal(env.replaceCalls[0], '/news/?category=tutorial&utm_source=home#two');
 
   // External/hash-entry popstate syncs category without emitting another replaceState
   env.win.location.search = '?category=news&utm_source=home';
@@ -316,15 +316,15 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.equal(failEnv.controls.hidden, true, '#news-controls must stay hidden on init failure');
 }
 
-// 6. End-to-end Homepage cross-links: every /3-news.html?category=... link in built index.html works
+// 6. End-to-end Homepage cross-links: every /news/?category=... link in built index.html works
 {
   const links = [];
-  const re = /href="[^"]*\/3-news\.html(\?category=[^"]+)"/g;
+  const re = /href="[^"]*\/news\/(\?category=[^"]+)"/g;
   let m;
   while ((m = re.exec(homeHtml)) !== null) {
     links.push(decodeHtmlEntities(m[1]));
   }
-  assert.ok(links.length >= 2, `expected >= 2 category cross-links from index.html to 3-news.html, found ${links.length}`);
+  assert.ok(links.length >= 2, `expected >= 2 category cross-links from index.html to /news/, found ${links.length}`);
   for (const search of links) {
     const env = buildDomFromBuiltHtml(search, '');
     const ctrl = newsApi.initNews(env);

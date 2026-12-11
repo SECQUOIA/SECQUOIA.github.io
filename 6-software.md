@@ -5,6 +5,9 @@ image: assets/images/software.webp
 description: 'Open-Source Solvers, Modeling Ecosystems, and Benchmark Libraries'
 nav-menu: true
 banner_color: style4
+permalink: /software/
+redirect_from:
+  - /6-software.html
 ---
 
 <!-- markdownlint-disable MD033 -->
@@ -139,8 +142,8 @@ banner_color: style4
     </ul>
     <ul class="actions">
       <li><a href="https://github.com/SECQUOIA" class="button special" target="_blank" rel="noopener noreferrer">SECQUOIA GitHub Organization</a></li>
-      <li><a href="/5-research.html" class="button">Research Themes</a></li>
-      <li><a href="/4-publications.html" class="button">Publications</a></li>
+      <li><a href="/research/" class="button">Research Themes</a></li>
+      <li><a href="/publications/" class="button">Publications</a></li>
       <li><a href="/#launch" class="button icon fa-arrow-left">Go back to launch page</a></li>
     </ul>
   </div>

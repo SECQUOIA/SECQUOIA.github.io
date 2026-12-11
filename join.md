@@ -30,21 +30,21 @@ SECQUOIA welcomes inquiries from motivated prospective **Ph.D. and M.S. students
 Please send a message to Prof. David E. Bernal Neira using the [Contact & Inquiries form below](#contact) and include:
 
 1. **Intended role and timeline** — Specify whether you are inquiring as a prospective Ph.D. or M.S. student, postdoctoral fellow, undergraduate researcher, visiting scholar, or collaborator, along with your target start window.
-2. **Research alignment** — Briefly highlight one or two [research themes](/5-research.html), [publications](/4-publications.html), or [open-source software tools](/6-software.html) from SECQUOIA that connect with your technical interests and prior work.
+2. **Research alignment** — Briefly highlight one or two [research themes](/research/), [publications](/publications/), or [open-source software tools](/software/) from SECQUOIA that connect with your technical interests and prior work.
 3. **CV and scholarly links** — Include links to your CV, Google Scholar, GitHub, ORCID, or academic webpage so we can review your background and code/publications.
 
 ## Group Values, Mentoring & Open-Science Practices
 
 SECQUOIA is built around active mentorship, intellectual curiosity, open-source stewardship, and scientific rigor:
 
-- **Collaborative Mentoring & Inclusion** — Researchers work closely with Prof. Bernal Neira and peers across chemical engineering, operations research, computer science, and physics, with regular individual advising, subgroup technical deep-dives, and inclusive community standards detailed on [Mission & Vision](/mission/) and [DEI and Outreach](/8-diversity.html).
+- **Collaborative Mentoring & Inclusion** — Researchers work closely with Prof. Bernal Neira and peers across chemical engineering, operations research, computer science, and physics, with regular individual advising, subgroup technical deep-dives, and inclusive community standards detailed on [Mission & Vision](/mission/) and [DEI and Outreach](/diversity/).
 - **Open Science & Reproducible Software** — We release documented, peer-reviewed software (`Pyomo.GDP`, `MindtPy`, `QUBO.jl`, `GDPLib`) and benchmark datasets (`QOBLIB`) so computational claims can be independently reproduced and extended.
 - **Responsible Use of AI & Computational Tools** — We study and use modern AI and agentic research tools transparently: human authors remain fully accountable for mathematical proofs, code correctness, experimental verification, citations, and scholarly writing, as illustrated in our [agentic research methodology](/ai-agents-can-already-do-research/).
 
-Meet our current researchers and alumni on [Members](/2-members.html) and learn more about Prof. Bernal Neira on [Principal Investigator](/1-bernalde.html).
+Meet our current researchers and alumni on [Members](/members/) and learn more about Prof. Bernal Neira on [Principal Investigator](/bernalde/).
 
 <ul class="actions">
   <li><a href="#contact" class="button special">Open Contact Form</a></li>
-  <li><a href="/5-research.html" class="button">Explore Research</a></li>
-  <li><a href="/2-members.html" class="button">Meet the Team</a></li>
+  <li><a href="/research/" class="button">Explore Research</a></li>
+  <li><a href="/members/" class="button">Meet the Team</a></li>
 </ul>

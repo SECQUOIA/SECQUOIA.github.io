@@ -37,7 +37,7 @@
       {% include member-links.html member=m list_class="icons member-icons" %}
       {% if m.publications_query %}
       {% assign pub_q = m.publications_query | url_encode %}
-      <a href="{{ '/4-publications.html?q=' | append: pub_q | relative_url }}" class="member-pub-link" aria-label="Publications by {{ m.name | escape }}">Publications</a>
+      <a href="{{ '/publications/?q=' | append: pub_q | relative_url }}" class="member-pub-link" aria-label="Publications by {{ m.name | escape }}">Publications</a>
       {% endif %}
     </div>
     {% endif %}

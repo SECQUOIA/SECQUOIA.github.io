@@ -5,7 +5,7 @@ require "nokogiri"
 require "uri"
 
 site_dir = ARGV[0] ? File.expand_path(ARGV[0]) : File.expand_path("../_site", __dir__)
-members_html = File.join(site_dir, "2-members.html")
+members_html = File.join(site_dir, "members/index.html")
 abort "Built members page not found: #{members_html}" unless File.file?(members_html)
 
 MAX_PORTRAIT_BYTES = 300_000 # README.md guidance: keep typical member photos < 300 KB

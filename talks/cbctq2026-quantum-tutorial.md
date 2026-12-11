@@ -126,12 +126,12 @@ banner_color: style1
    classical and quantum optimization for industrial applications. Explore more of our work:
   </p>
   <ul class="actions">
-   <li><a href="{{ site.baseurl }}/5-research.html" class="button">Research</a></li>
-   <li><a href="{{ site.baseurl }}/6-software.html" class="button">Software</a></li>
-   <li><a href="{{ site.baseurl }}/4-publications.html" class="button">Publications</a></li>
-   <li><a href="{{ site.baseurl }}/2-members.html" class="button">Members</a></li>
-   <li><a href="{{ site.baseurl }}/1-bernalde.html" class="button">About the PI</a></li>
-   <li><a href="{{ site.baseurl }}/3-news.html" class="button">News</a></li>
+   <li><a href="{{ '/research/' | relative_url }}" class="button">Research</a></li>
+   <li><a href="{{ '/software/' | relative_url }}" class="button">Software</a></li>
+   <li><a href="{{ '/publications/' | relative_url }}" class="button">Publications</a></li>
+   <li><a href="{{ '/members/' | relative_url }}" class="button">Members</a></li>
+   <li><a href="{{ '/bernalde/' | relative_url }}" class="button">About the PI</a></li>
+   <li><a href="{{ '/news/' | relative_url }}" class="button">News</a></li>
   </ul>
  </div>
 </section>
