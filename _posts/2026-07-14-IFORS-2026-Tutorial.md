@@ -15,4 +15,4 @@ Session details: Tutorial session (Stream: Tutorials), chaired by Andres Medagli
 
 The [IFORS 2026 slides](/assets/pdf/Tutorial-Quantum-IFORS-Bernal-Neira.pdf) are available, and the abstract and most recent version of the tutorial are on the [tutorial page](/cbctq2026-tutorial/).
 
-[Back to News](/3-news.html){: .button .icon .fa-arrow-left }
+[Back to News](/news/){: .button .icon .fa-arrow-left }

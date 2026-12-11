@@ -20,4 +20,4 @@ Prof. Bernal Neira teaches this core senior undergraduate chemical engineering c
 
 At Carnegie Mellon University, Prof. Bernal Neira co-designed and co-taught this interdisciplinary graduate course introducing discrete optimization, machine learning, and quantum computing for practitioners. Designed without requiring prior coursework in quantum physics, the syllabus connects integer programming and Ising/QUBO formulations with gate-model and annealing algorithms, culminating in a hands-on research project benchmarking quantum hardware and simulators against state-of-the-art classical solvers. Course materials remain available on the [Quantum Integer Programming and Machine Learning course website](https://bernalde.github.io/QuIPML22/).
 
-[Go back to Teaching Page](/7-teaching.html#courses){: .button .icon .fa-arrow-left }
+[Go back to Teaching Page](/teaching/#courses){: .button .icon .fa-arrow-left }

@@ -1,7 +1,7 @@
 ---
 # Structured member directory for 2-members.md.
 # Portrait dimensions must match decoded WebP pixel dimensions (enforced by test/member_portraits_test.rb).
-# Optional publications_query values link to /4-publications.html?q=<query> and must match >= 1 citation.
+# Optional publications_query values link to /publications/?q=<query> and must match >= 1 citation.
 # When moving an active member to alumni, add their portrait .webp to exclude: in _config.yml
 # (keeping both the .webp and raw original in Git for scripts/check_webp_equivalents.sh).
 
@@ -17,7 +17,7 @@ groups:
           alt: David Bernal Neira
           width: 600
           height: 397
-          href: /1-bernalde.html
+          href: /bernalde/
           href_label: View David Bernal Neira's profile
         bio:
           - >-
@@ -28,7 +28,7 @@ groups:
             for Operations and Optimization in Process Systems.
         profile_links:
           - label: Profile, speaker biographies, and CV
-            url: /1-bernalde.html
+            url: /bernalde/
           - label: Prospective students & collaborators
             url: /join/
         publications_query: Bernal Neira

@@ -5,6 +5,9 @@ image: assets/images/teaching.webp
 description: 'Courses and Philosophy'
 nav-menu: true
 banner_color: style6
+permalink: /teaching/
+redirect_from:
+  - /7-teaching.html
 ---
 
 <!-- markdownlint-disable MD033 -->
@@ -24,7 +27,7 @@ banner_color: style6
 <!-- Two -->
 <section id="topics" class="spotlights">
  <section id="philosophy">
-  <a href="teaching/philosophy.html" class="image" aria-label="Read Teaching Philosophy">
+  <a href="/teaching/philosophy.html" class="image" aria-label="Read Teaching Philosophy">
    <img src="{% link assets/images/notebook.webp %}" alt="" width="1920" height="1442" loading="lazy" decoding="async" data-position="bottom center" />
   </a>
   <div class="content">
@@ -36,14 +39,14 @@ banner_color: style6
      Our teaching philosophy emphasizes a <b>growth mindset</b>, fosters <b>active learning</b>, and strives to create an <b>inclusive</b> environment for all students.
     </p>
     <ul class="actions">
-     <li><a href="teaching/philosophy.html" class="button">Learn more</a></li>
+     <li><a href="/teaching/philosophy.html" class="button">Learn more</a></li>
     </ul>
    </div>
   </div>
  </section>
 
  <section id="courses">
-  <a href="teaching/courses.html" class="image" aria-label="Explore Courses">
+  <a href="/teaching/courses.html" class="image" aria-label="Explore Courses">
    <img src="{% link assets/images/books2.webp %}" alt="" width="1920" height="1272" loading="lazy" decoding="async" data-position="center center" />
   </a>
   <div class="content">
@@ -55,7 +58,7 @@ banner_color: style6
      Explore the courses we currently offer and have taught in the past.
     </p>
     <ul class="actions">
-     <li><a href="teaching/courses.html" class="button">Learn more</a></li>
+     <li><a href="/teaching/courses.html" class="button">Learn more</a></li>
     </ul>
    </div>
   </div>

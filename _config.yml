@@ -72,7 +72,7 @@ exclude:
 - assets/images/members/*.png
 # Alumni portraits stay in Git alongside their raw originals for provenance and
 # scripts/check_webp_equivalents.sh, but are excluded from deployed _site/ while
-# alumni render as compact text entries on 2-members.html.
+# alumni render as compact text entries on /members/.
 - assets/images/members/AJCollins.webp
 - assets/images/members/AbigailDelaney.webp
 - assets/images/members/AkshayMahajan.webp
