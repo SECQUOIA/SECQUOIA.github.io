@@ -1,0 +1,29 @@
+{%- capture normalized_kind -%}{% include post-kind.html kind=include.kind %}{%- endcapture -%}
+{%- assign normalized_kind = normalized_kind | strip -%}
+{%- assign label_lang = include.lang | default: 'en' | downcase | strip -%}
+{%- case label_lang -%}
+  {%- when 'es' -%}
+    {%- case normalized_kind -%}
+      {%- when 'article' -%}Artículo de investigación
+      {%- when 'tutorial' -%}Tutorial
+      {%- else -%}Noticias del grupo
+    {%- endcase -%}
+  {%- when 'ko' -%}
+    {%- case normalized_kind -%}
+      {%- when 'article' -%}연구 아티클
+      {%- when 'tutorial' -%}튜토리얼
+      {%- else -%}그룹 소식
+    {%- endcase -%}
+  {%- when 'ru' -%}
+    {%- case normalized_kind -%}
+      {%- when 'article' -%}Исследовательская статья
+      {%- when 'tutorial' -%}Учебный материал
+      {%- else -%}Новости группы
+    {%- endcase -%}
+  {%- else -%}
+    {%- case normalized_kind -%}
+      {%- when 'article' -%}Research Article
+      {%- when 'tutorial' -%}Tutorial
+      {%- else -%}Group News
+    {%- endcase -%}
+{%- endcase -%}

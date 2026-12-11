@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Redirecting&hellip;</title>
+    <link rel="canonical" href="{{ page.redirect.to }}">
+    <meta http-equiv="refresh" content="0; url={{ page.redirect.to }}">
+    <meta name="robots" content="noindex">
+    <script>
+      (function () {
+        var target = {{ page.redirect.to | jsonify | replace: "</", "<\\/" }};
+        var search = window.location.search || "";
+        var hash = window.location.hash || "";
+        if (search && target.indexOf("?") === -1) {
+          var hashIdx = target.indexOf("#");
+          target = hashIdx === -1
+            ? target + search
+            : target.slice(0, hashIdx) + search + target.slice(hashIdx);
+        }
+        if (hash && target.indexOf("#") === -1) {
+          target += hash;
+        }
+        window.location.replace(target);
+      })();
+    </script>
+  </head>
+  <body>
+    <h1>Redirecting&hellip;</h1>
+    <p><a href="{{ page.redirect.to }}">Click here if you are not redirected.</a></p>
+  </body>
+</html>

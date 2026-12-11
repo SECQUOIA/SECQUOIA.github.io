@@ -1,0 +1,231 @@
+// Homepage Featured Research Articles & Latest News section.
+
+.home-highlights {
+  background-color: var(--bg);
+
+  > .inner > header.major {
+    margin-bottom: 1.75rem;
+
+    > :first-child {
+      max-width: 100%;
+    }
+  }
+}
+
+.home-highlights__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.home-highlight-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    border-color: var(--highlight);
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-2px);
+    }
+  }
+
+  &:focus-within {
+    outline: 3px solid var(--highlight);
+    outline-offset: 2px;
+  }
+}
+
+.home-highlight-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+}
+
+.home-highlight-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 1.25rem 1.35rem 1.35rem;
+  min-width: 0;
+}
+
+.home-highlight-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  margin-bottom: 0.7rem;
+  font-size: 0.78rem;
+  color: var(--fg-light);
+}
+
+.home-highlight-card__date,
+.home-highlight-card__reading-time {
+  white-space: nowrap;
+}
+
+.home-highlight-card__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.12rem;
+  line-height: 1.38;
+}
+
+.home-highlight-card__link {
+  border-bottom: none !important;
+  color: var(--fg-bold);
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  &:hover {
+    color: var(--highlight) !important;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.home-highlight-card__desc {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--fg);
+}
+
+.home-highlight-card__langs {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  font-size: 0.76rem;
+}
+
+.home-highlight-card__langs-label {
+  color: var(--fg-light);
+  font-weight: 600;
+  margin-right: 0.1rem;
+}
+
+.post-lang-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+  padding: 0.18rem 0.52rem;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-bottom: 1px solid var(--border) !important;
+  background: var(--bg);
+  color: var(--link);
+  text-decoration: none !important;
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--highlight) !important;
+    color: var(--highlight) !important;
+  }
+}
+
+.home-latest {
+  margin-top: 1.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--fill);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.home-latest__label {
+  margin: 0 0 0.65rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-light);
+}
+
+.home-latest__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.home-latest__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.65rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.home-latest__link {
+  color: var(--fg-bold);
+  font-weight: 600;
+  flex: 1 1 16rem;
+}
+
+.home-latest__date {
+  font-size: 0.82rem;
+  color: var(--fg-light);
+  white-space: nowrap;
+}
+
+.home-highlights__actions {
+  margin: 1.5rem 0 0 !important;
+}
+
+@media screen and (max-width: 980px) {
+  .home-highlights__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 736px) {
+  .home-highlights__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-highlight-card__body {
+    padding: 1.1rem 1.15rem 1.2rem;
+  }
+
+  .home-latest {
+    padding: 0.9rem 1rem;
+  }
+}

@@ -1,0 +1,68 @@
+{%- assign toc_enabled = include.toc -%}
+{%- unless toc_enabled == false -%}
+  {%- assign toc_lang = include.lang | default: 'en' | downcase | strip -%}
+  {%- assign h2_chunks = include.html | split: '<h2' -%}
+  {%- assign toc_count = 0 -%}
+  {%- capture toc_items -%}
+    {%- for chunk in h2_chunks offset: 1 -%}
+      {%- assign first_char = chunk | slice: 0, 1 -%}
+      {%- assign first_char_stripped = first_char | strip -%}
+      {%- if first_char == '>' or first_char_stripped == '' -%}
+        {%- if chunk contains '</h2>' -%}
+          {%- assign before_close = chunk | split: '</h2>' | first -%}
+          {%- if before_close contains '>' -%}
+            {%- assign open_attrs = before_close | split: '>' | first -%}
+            {%- assign open_tag_full = open_attrs | append: '>' -%}
+            {%- assign heading_html = before_close | remove_first: open_tag_full -%}
+            {%- assign heading_text = heading_html | strip_html | normalize_whitespace | strip -%}
+            {%- assign padded_attrs = ' ' | append: open_attrs | normalize_whitespace -%}
+            {%- assign padded_attrs = ' ' | append: padded_attrs -%}
+            {%- assign heading_id = '' -%}
+            {%- if padded_attrs contains ' id="' -%}
+              {%- assign heading_id = padded_attrs | split: ' id="' | last | split: '"' | first | strip -%}
+            {%- elsif padded_attrs contains " id='" -%}
+              {%- assign heading_id = padded_attrs | split: " id='" | last | split: "'" | first | strip -%}
+            {%- endif -%}
+            {%- if heading_id != '' and heading_text != '' -%}
+              {%- assign toc_count = toc_count | plus: 1 -%}
+              <li class="post-toc__item"><a href="#{{ heading_id | escape }}">{{ heading_text }}</a></li>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign show_toc = false -%}
+  {%- if toc_enabled == true and toc_count >= 1 -%}
+    {%- assign show_toc = true -%}
+  {%- elsif toc_count >= 4 -%}
+    {%- assign show_toc = true -%}
+  {%- endif -%}
+  {%- if show_toc -%}
+    {%- case toc_lang -%}
+      {%- when 'es' -%}
+        {%- assign toc_label = 'Tabla de contenidos' -%}
+        {%- if toc_count == 1 -%}{%- assign toc_count_label = '1 sección' -%}{%- else -%}{%- assign toc_count_label = toc_count | append: ' secciones' -%}{%- endif -%}
+      {%- when 'ko' -%}
+        {%- assign toc_label = '목차' -%}
+        {%- assign toc_count_label = toc_count | append: '개 섹션' -%}
+      {%- when 'ru' -%}
+        {%- assign toc_label = 'Содержание' -%}
+        {%- assign toc_count_label = 'разделов: ' | append: toc_count -%}
+      {%- else -%}
+        {%- assign toc_label = 'Table of contents' -%}
+        {%- if toc_count == 1 -%}{%- assign toc_count_label = '1 section' -%}{%- else -%}{%- assign toc_count_label = toc_count | append: ' sections' -%}{%- endif -%}
+    {%- endcase -%}
+<nav class="post-toc" aria-label="{{ toc_label }}">
+  <details class="post-toc__details">
+    <summary class="post-toc__summary">
+      <span class="post-toc__title">{{ toc_label }}</span>
+      <span class="post-toc__count">({{ toc_count_label }})</span>
+    </summary>
+    <ol class="post-toc__list">
+      {{ toc_items }}
+    </ol>
+  </details>
+</nav>
+  {%- endif -%}
+{%- endunless -%}

@@ -1,0 +1,54 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title | xml_escape }}{% if site.subtitle %} — {{ site.subtitle | xml_escape }}{% endif %}</title>
+  <subtitle>{{ site.description | strip_html | strip_newlines | xml_escape }}</subtitle>
+  <link href="{{ '/feed.xml' | absolute_url }}" rel="self" type="application/atom+xml" />
+  <link href="{{ '/' | absolute_url }}" rel="alternate" type="text/html" />
+  <id>{{ '/feed.xml' | absolute_url }}</id>
+  {%- assign feed_updated_ts = 0 -%}
+  {%- assign feed_updated = "" -%}
+  {%- for post in site.posts -%}
+    {%- assign entry_date = post.last_modified_at | default: post.date -%}
+    {%- assign entry_ts = entry_date | date: "%s" | plus: 0 -%}
+    {%- if entry_ts > feed_updated_ts -%}
+      {%- assign feed_updated_ts = entry_ts -%}
+      {%- assign feed_updated = entry_date | date_to_xmlschema -%}
+    {%- endif -%}
+  {%- endfor %}
+  <updated>{% if feed_updated != "" %}{{ feed_updated }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</updated>
+  <author>
+    <name>{{ site.author | default: site.title | xml_escape }}</name>
+  </author>
+  {% for post in site.posts %}
+  <entry>
+    <title>{{ post.title | xml_escape }}</title>
+    <link href="{{ post.url | absolute_url }}" rel="alternate" type="text/html" title="{{ post.title | xml_escape }}" />
+    <id>{{ post.url | absolute_url }}</id>
+    <published>{{ post.date | date_to_xmlschema }}</published>
+    <updated>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</updated>
+    {%- capture post_authors_joined -%}{% include author-names.html author=post.author %}{%- endcapture -%}
+    {%- assign post_authors_joined = post_authors_joined | strip -%}
+    {%- if post_authors_joined != "" -%}
+      {%- assign post_authors = post_authors_joined | split: "|||" -%}
+      {% for author_name in post_authors %}
+    <author>
+      <name>{{ author_name | xml_escape }}</name>
+    </author>
+      {% endfor %}
+    {%- else %}
+    <author>
+      <name>{{ site.author | default: site.title | xml_escape }}</name>
+    </author>
+    {%- endif -%}
+    {%- assign post_desc = post.description | default: "" | strip -%}
+    {%- if post_desc != "" %}
+    <summary type="text">{{ post_desc | strip_html | normalize_whitespace | xml_escape }}</summary>
+    {%- else %}
+    <summary type="html">{{ post.excerpt | normalize_whitespace | xml_escape }}</summary>
+    {%- endif %}
+  </entry>
+  {% endfor %}
+</feed>

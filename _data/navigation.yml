@@ -1,0 +1,69 @@
+# Site navigation, homepage tiles, and footer quick links.
+# Order here is authoritative; filename prefixes do not determine order.
+header:
+  - title: Research
+    url: /research/
+  - title: Publications
+    url: /publications/
+  - title: Software
+    url: /software/
+  - title: Members
+    url: /members/
+  - title: Teaching
+    url: /teaching/
+  - title: News
+    url: /news/
+  - title: Join Us
+    url: /join/
+
+menu:
+  - title: Home
+    url: /
+  - title: Research
+    url: /research/
+  - title: Publications
+    url: /publications/
+  - title: Software
+    url: /software/
+  - title: Members
+    url: /members/
+  - title: Principal Investigator
+    url: /bernalde/
+  - title: Teaching
+    url: /teaching/
+  - title: News
+    url: /news/
+  - title: DEI and Outreach
+    url: /diversity/
+  - title: Mission & Vision
+    url: /mission/
+  - title: Join Us
+    url: /join/
+
+tiles:
+  - /research/
+  - /publications/
+  - /software/
+  - /members/
+  - /bernalde/
+  - /teaching/
+  - /news/
+  - /diversity/
+
+footer_links:
+  - title: Home
+    url: /
+  - title: Research
+    url: /research/
+  - title: Publications
+    url: /publications/
+  - title: Software
+    url: /software/
+  - title: Members
+    url: /members/
+  - title: Teaching
+    url: /teaching/
+  - title: News
+    url: /news/
+  - title: Join Us
+    url: /join/

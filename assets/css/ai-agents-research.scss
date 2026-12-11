@@ -1,0 +1,5 @@
+---
+---
+// Compatibility shim kept so in-flight articles referencing ai-agents-research.css
+// continue to render identically while pages migrate to front-matter `article_styles: true`.
+@import 'layout/article';

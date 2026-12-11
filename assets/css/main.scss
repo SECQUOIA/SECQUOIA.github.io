@@ -78,33 +78,60 @@
 	@import 'layout/wrapper';
 	@import 'layout/menu';
 
-/* Banner WebP support - since you confirmed these images exist */
-#banner {
-  /* Fallback for browsers that don't support WebP */
-  background-image: url('../images/banner-resized.jpg');
-}
-
-/* For browsers that support WebP */
-.webp #banner {
-  background-image: url('../images/banner.webp');
-}
-
-/* Load smaller images on mobile */
+/* Smaller hero banner on mobile viewports */
 @media only screen and (max-width: 768px) {
-  #banner {
-    background-image: url('../images/banner-mobile.jpg');
-  }
-  .webp #banner {
+  #banner.major {
     background-image: url('../images/banner-mobile.webp');
   }
 }
 
-/* General image placeholder color */
+/* Theme-aware image and tile placeholders */
 .image {
-  background-color: #f6f6f6;
+  background-color: var(--bg-alt);
 }
 
-/* General background placeholder color for articles */
 .tiles article {
-  background-color: #f6f6f6;
+  background-color: #191a1b;
 }
+
+.math {
+  overflow-x: auto;
+}
+
+.pdf-viewer-frame {
+  margin: 1.5em 0;
+}
+
+.pdf-viewer {
+  display: block;
+  width: 100%;
+  height: 80vh;
+  min-height: 480px;
+  border: 1px solid var(--border, #625e55);
+  border-radius: 4px;
+
+  > p {
+    margin: 0;
+    padding: 1.25rem;
+  }
+}
+
+@media screen and (max-width: 736px) {
+  .pdf-viewer {
+    height: 60vh;
+    min-height: 360px;
+  }
+}
+
+// Runtime light/dark palettes and shared controls.
+@import 'base/themes';
+
+// Page-specific layouts and controls.
+@import 'pages/bernalde';
+@import 'pages/publications';
+@import 'pages/members';
+@import 'pages/home';
+@import 'pages/news';
+@import 'pages/post';
+@import 'pages/research';
+@import 'pages/software';

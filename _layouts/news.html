@@ -6,61 +6,110 @@
 
   <body>
 
-    {% include header.html %} 
+    {% include header.html %}
 
     <section id="banner" class="{{ page.banner_color }}">
-		<div class="inner">
-			<span class="image">
-				<img src="{{ site.baseurl }}/{{ page.image }}" alt="" loading="eager" fetchpriority="high" decoding="async">
-			</span>
-			<header class="major">
+      {% if page.image %}
+      <span class="image">
+        <img src="{{ page.image | relative_url }}" alt="" loading="eager" fetchpriority="high" decoding="async">
+      </span>
+      {% endif %}
+      <div class="inner">
+        <header class="major">
+          <h1>{{ page.title }}</h1>
+        </header>
+        <div class="content">
+          {{ page.description }}
+        </div>
+      </div>
+    </section>
 
-				<h1>{{ page.title }}</h1>
-
-			</header>
-			<div class="content">
-
-				{{ page.description }}
-
-			</div>
-		</div>
-	</section>
-    
     <!-- Main -->
-    <div id="main" class="alt">
+    <main id="main" class="alt" tabindex="-1">
+
+      {% assign post_tiles = site.posts %}
+      {% assign count_all = post_tiles | size %}
+      {% assign count_article = 0 %}
+      {% assign count_tutorial = 0 %}
+      {% assign count_news = 0 %}
+      {% for tile in post_tiles %}
+        {% capture tile_kind %}{% include post-kind.html kind=tile.kind %}{% endcapture %}
+        {% assign tile_kind = tile_kind | strip %}
+        {% if tile_kind == 'article' %}
+          {% assign count_article = count_article | plus: 1 %}
+        {% elsif tile_kind == 'tutorial' %}
+          {% assign count_tutorial = count_tutorial | plus: 1 %}
+        {% else %}
+          {% assign count_news = count_news | plus: 1 %}
+        {% endif %}
+      {% endfor %}
 
       <section id="one">
         <div class="inner">
             {{ content }}
+            <div class="news-controls" id="news-controls" hidden>
+              <div class="news-controls__bar">
+                <div class="news-filter-buttons" role="group" aria-label="Filter news and articles by category">
+                  <button type="button" class="button small news-filter-btn" data-filter="all" aria-controls="two" aria-pressed="true"><span class="news-filter-label">All</span> <span class="news-filter-count">({{ count_all }})</span></button>
+                  <button type="button" class="button small news-filter-btn" data-filter="article" aria-controls="two" aria-pressed="false"><span class="news-filter-label">Research Articles</span> <span class="news-filter-count">({{ count_article }})</span></button>
+                  <button type="button" class="button small news-filter-btn" data-filter="tutorial" aria-controls="two" aria-pressed="false"><span class="news-filter-label">Tutorials</span> <span class="news-filter-count">({{ count_tutorial }})</span></button>
+                  <button type="button" class="button small news-filter-btn" data-filter="news" aria-controls="two" aria-pressed="false"><span class="news-filter-label">Group News</span> <span class="news-filter-count">({{ count_news }})</span></button>
+                </div>
+                <button type="button" class="button small news-reset-btn" id="news-reset-filters" hidden>Show all</button>
+              </div>
+              <p class="news-filter-status" id="news-filter-status" aria-live="polite">Showing {{ count_all }} of {{ count_all }} posts.</p>
+            </div>
+            <p class="news-empty-state" id="news-empty-state" hidden>No posts match the selected category.</p>
         </div>
       </section>
 
-      {% assign post_tiles = site.posts %}
-
-      <section id="two" class="tiles">
+      <section id="two" class="tiles news-tiles">
           {% for tile in post_tiles %}
-          <article>
+          {% capture tile_kind %}{% include post-kind.html kind=tile.kind %}{% endcapture %}
+          {% assign tile_kind = tile_kind | strip %}
+          {% capture tile_kind_label %}{% include post-kind-label.html kind=tile_kind lang='en' %}{% endcapture %}
+          {% assign tile_kind_label = tile_kind_label | strip %}
+          {% assign tile_versions = nil %}
+          {% if tile.translation_key %}
+            {% assign tile_versions = site.data.article_languages[tile.translation_key] %}
+          {% endif %}
+          <article class="news-tile" data-kind="{{ tile_kind }}"{% if tile_versions %} data-multilingual="true"{% endif %}>
             <span class="image">
-              {% if tile.image %}<img src="{{ tile.image }}" alt="{{ tile.title }}" loading="lazy" decoding="async" />{% endif %}
-              {% if tile.imageUrl %}<img src="{{ tile.imageUrl }}" alt="{{ tile.title }}" loading="lazy" decoding="async" />{% endif %}
+              {% if tile.image %}<img src="{{ tile.image | relative_url }}" alt="" loading="lazy" decoding="async" />{% endif %}
+              {% if tile.imageUrl %}<img src="{{ tile.imageUrl }}" alt="" loading="lazy" decoding="async" />{% endif %}
             </span>
-            <header class="major">
-              <h3><a href="{{ tile.url  | relative_url }}" class="link">{{ tile.title }}</a></h3>
-              <p>{{ tile.description }}</p>
-              {% if tile.date %}<p>{{ tile.date | date: '%B %-d, %Y' }}</p>{% endif %}
-            </header>
+            <div class="news-tile-content">
+              <div class="news-tile-badges">
+                <span class="news-tile-badge news-tile-badge--{{ tile_kind }}">{{ tile_kind_label }}</span>
+                {% if tile_versions %}
+                <span class="news-tile-badge news-tile-badge--multilingual">{{ tile_versions | size }} languages</span>
+                {% endif %}
+              </div>
+              <header class="major">
+                <h3><a href="{{ tile.url | relative_url }}" class="link">{{ tile.title | escape_once }}</a></h3>
+                <p>{{ tile.description | escape_once }}</p>
+                {% if tile.date %}<p class="news-tile-date"><time datetime="{{ tile.date | date_to_xmlschema }}">{{ tile.date | date: '%B %-d, %Y' }}</time></p>{% endif %}
+              </header>
+              {% if tile_versions %}
+              <div class="news-tile-langs">
+                {% for version in tile_versions %}
+                <a href="{{ version.url | relative_url }}" class="news-tile-lang-link" lang="{{ version.lang }}" hreflang="{{ version.lang }}" aria-label="{{ version.label }} — {{ tile.title | escape_once }}">{{ version.label }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
           </article>
           {% endfor %}
       </section>
-    </div>
 
-    <section>
-      <div class="inner">
-        <ul class="actions">
-            <li><a href="/#launch" class="button icon fa-arrow-left">Go back to launch page</a></li>
-        </ul>
-      </div>
-    </section>
+      <section>
+        <div class="inner">
+          <ul class="actions">
+              <li><a href="/#launch" class="button icon fa-arrow-left">Go back to launch page</a></li>
+          </ul>
+        </div>
+      </section>
+    </main>
 
     {% include footer.html %}
 

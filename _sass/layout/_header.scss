@@ -57,37 +57,83 @@
 
 			&:active {
 				strong {
-					background-color: desaturate(darken(_palette(highlight), 15), 5);
+					background-color: var(--highlight-active);
 				}
 			}
 		}
 
 		nav {
 			@include vendor('display', 'flex');
+			@include vendor('align-items', 'center');
 			@include vendor('justify-content', 'flex-end');
 			@include vendor('flex-grow', '1');
 			height: inherit;
 			line-height: inherit;
 
-			a {
-				border: 0;
-				display: block;
-				font-size: 0.8em;
+			.desktop-nav {
+				display: flex;
+				align-items: center;
+				list-style: none;
+				margin: 0 0.25em 0 0;
+				padding: 0;
 				height: inherit;
+
+				li {
+					margin: 0;
+					padding: 0;
+					height: inherit;
+				}
+
+				a {
+					font-size: 0.72em;
+					padding: 0 0.6em;
+					white-space: nowrap;
+
+					&[aria-current="page"] {
+						color: _palette(highlight);
+					}
+				}
+			}
+
+			@media screen and (max-width: 1180px) {
+				.desktop-nav {
+					display: none;
+				}
+			}
+
+			a, button.menu-toggle {
+				background: transparent;
+				border: 0;
+				box-shadow: none;
+				color: inherit;
+				cursor: pointer;
+				display: block;
+				font-family: inherit;
+				font-size: 0.8em;
+				font-weight: _font(weight-bold);
+				height: inherit;
+				letter-spacing: _font(letter-spacing-alt);
 				line-height: inherit;
 				padding: 0 0.75em;
 				position: relative;
+				text-transform: uppercase;
 				vertical-align: middle;
 
 				&:last-child {
 					padding-right: 1.5em;
 				}
 
-				&[href="#menu"] {
+				&[href="#menu"], &.menu-toggle {
 					padding-right: 3.325em !important;
 
 					&:before, &:after {
-						background-image: svg-url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32" preserveAspectRatio="none"><style>line { stroke-width: 2px; stroke: #{_palette(fg-bold)}; }</style><line x1="0" y1="11" x2="24" y2="11" /><line x1="0" y1="21" x2="24" y2="21" /><line x1="0" y1="16" x2="24" y2="16" /></svg>');
+						background-color: currentColor;
+						-webkit-mask-image: svg-url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32" preserveAspectRatio="none"><style>line { stroke-width: 2px; stroke: black; }</style><line x1="0" y1="11" x2="24" y2="11" /><line x1="0" y1="21" x2="24" y2="21" /><line x1="0" y1="16" x2="24" y2="16" /></svg>');
+						mask-image: svg-url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32" preserveAspectRatio="none"><style>line { stroke-width: 2px; stroke: black; }</style><line x1="0" y1="11" x2="24" y2="11" /><line x1="0" y1="21" x2="24" y2="21" /><line x1="0" y1="16" x2="24" y2="16" /></svg>');
+						-webkit-mask-repeat: no-repeat;
+						mask-repeat: no-repeat;
+						-webkit-mask-position: center;
+						mask-position: center;
 						background-position: center;
 						background-repeat: no-repeat;
 						background-size: 24px 32px;
@@ -103,7 +149,13 @@
 
 					&:after {
 						@include vendor('transition', 'opacity #{_duration(transition)} ease-in-out');
-						background-image: svg-url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32" preserveAspectRatio="none"><style>line { stroke-width: 2px; stroke: #{_palette(highlight)}; }</style><line x1="0" y1="11" x2="24" y2="11" /><line x1="0" y1="21" x2="24" y2="21" /><line x1="0" y1="16" x2="24" y2="16" /></svg>');
+						background-color: currentColor;
+						-webkit-mask-image: svg-url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32" preserveAspectRatio="none"><style>line { stroke-width: 2px; stroke: black; }</style><line x1="0" y1="11" x2="24" y2="11" /><line x1="0" y1="21" x2="24" y2="21" /><line x1="0" y1="16" x2="24" y2="16" /></svg>');
+						mask-image: svg-url('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="32" viewBox="0 0 24 32" preserveAspectRatio="none"><style>line { stroke-width: 2px; stroke: black; }</style><line x1="0" y1="11" x2="24" y2="11" /><line x1="0" y1="21" x2="24" y2="21" /><line x1="0" y1="16" x2="24" y2="16" /></svg>');
+						-webkit-mask-repeat: no-repeat;
+						mask-repeat: no-repeat;
+						-webkit-mask-position: center;
+						mask-position: center;
 						opacity: 0;
 						z-index: 1;
 					}
@@ -143,18 +195,14 @@
 			&.style4 { .logo { strong { color: _palette(accent4); } } }
 			&.style5 { .logo { strong { color: _palette(accent5); } } }
 			&.style6 { .logo { strong { color: _palette(accent6); } } }
-		}
-
-		body.is-loading & {
-			&.alt {
-				opacity: 0;
-			}
+			&.style7 { .logo { strong { color: _palette(accent7); } } }
+			&.style8 { .logo { strong { color: _palette(accent8); } } }
 		}
 
 		@include breakpoint(xlarge) {
 			nav {
-				a {
-					&[href="#menu"] {
+				a, button.menu-toggle {
+					&[href="#menu"], &.menu-toggle {
 						padding-right: 3.75em !important;
 
 						&:last-child {
@@ -167,8 +215,8 @@
 
 		@include breakpoint(large) {
 			nav {
-				a {
-					&[href="#menu"] {
+				a, button.menu-toggle {
+					&[href="#menu"], &.menu-toggle {
 						padding-right: 4em !important;
 
 						&:last-child {
@@ -188,14 +236,14 @@
 			}
 
 			nav {
-				a {
+				a, button.menu-toggle {
 					padding: 0 0.5em;
 
 					&:last-child {
 						padding-right: 1em;
 					}
 
-					&[href="#menu"] {
+					&[href="#menu"], &.menu-toggle {
 						padding-right: 3.25em !important;
 
 						&:before, &:after {
@@ -222,8 +270,8 @@
 			}
 
 			nav {
-				a {
-					&[href="#menu"] {
+				a, button.menu-toggle {
+					&[href="#menu"], &.menu-toggle {
 						overflow: hidden;
 						padding-right: 0 !important;
 						text-indent: 5em;

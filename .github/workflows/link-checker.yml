@@ -6,6 +6,10 @@ on:
     - cron: '0 9 * * 1'  # Every Monday at 9am UTC
   workflow_dispatch:  # Allow manual trigger
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   link-check:
     runs-on: ubuntu-latest
@@ -13,13 +17,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.2'
-          bundler-cache: false
+          ruby-version: '3.3'
+          bundler-cache: true
 
       - name: Clear bundle config
         run: |
@@ -40,11 +44,11 @@ jobs:
           set +e
           bundle exec htmlproofer ./_site \
             --checks Links \
-            --ignore-urls "/localhost/,/127.0.0.1/,/fonts.googleapis.com/,/fonts.gstatic.com/,/^https:\/\/cdnjs\.cloudflare\.com\/?$/" \
             --typhoeus "{\"timeout\": 30, \"connecttimeout\": 10}" \
             --hydra "{\"max_concurrency\": 10}" \
             --cache "{\"timeframe\": {\"external\": \"1d\"}}" \
             --ignore-status-codes "0,403,429,503,999" \
+            --ignore-urls "/localhost/,/127.0.0.1/,/fonts.googleapis.com/,/fonts.gstatic.com/,/^https:\/\/cdnjs\.cloudflare\.com\/?$/" \
             > linkcheck-full.log 2>&1
           EXITCODE=$?
           cat linkcheck-full.log
@@ -56,28 +60,36 @@ jobs:
           if [ $EXITCODE -eq 0 ]; then
             echo "✅ All links are working!" >> $GITHUB_STEP_SUMMARY
           else
-            echo "⚠️ Some links may be broken or unreachable." >> $GITHUB_STEP_SUMMARY
+            echo "⚠️ Some links may be broken or unreachable." \
+              >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Please review the full log for details." >> $GITHUB_STEP_SUMMARY
+            echo "Please review the full log for details." \
+              >> $GITHUB_STEP_SUMMARY
           fi
 
           exit $EXITCODE
         continue-on-error: true
 
       - name: Create issue if links are broken
-        if: steps.all_links.outcome == 'failure' && github.event_name == 'schedule'
-        uses: actions/github-script@v7
+        if: >-
+          steps.all_links.outcome == 'failure' &&
+          github.event_name == 'schedule'
+        uses: actions/github-script@v9
         with:
           script: |
             const issueTitle = '🔗 Broken Links Detected';
+            const runUrl = '${{ github.server_url }}/${{ github.repository }}'
+              + '/actions/runs/${{ github.run_id }}';
             const issueBody = `
             ## Automated Link Check Report
 
-            The weekly automated link checker has detected some broken or unreachable links.
+            The weekly automated link checker has detected
+            some broken or unreachable links.
 
-            **Run:** [View workflow run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            **Run:** [View workflow run](${runUrl})
 
-            Please review the workflow logs to identify which links need to be updated or removed.
+            Please review the workflow logs to identify
+            which links need to be updated or removed.
 
             Common causes:
             - External websites changed URLs
@@ -107,10 +119,60 @@ jobs:
               });
             }
 
+      - name: Close stale link-checker issues if links pass
+        if: >-
+          steps.all_links.outcome == 'success' &&
+          github.event_name == 'schedule'
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const alertTitle = '🔗 Broken Links Detected';
+            const alertMarker = 'This issue was automatically created by the link-checker workflow.';
+            const runUrl = `${context.serverUrl}/${context.repo.owner}`
+              + `/${context.repo.repo}/actions/runs/${context.runId}`;
+            const issues = await github.paginate(
+              github.rest.issues.listForRepo,
+              {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                state: 'open',
+                labels: 'link-checker,automated'
+              }
+            );
+
+            for (const issue of issues) {
+              if (issue.pull_request) {
+                continue;
+              }
+              const isBotAlert =
+                issue.user?.login === 'github-actions[bot]' &&
+                (issue.title === alertTitle || (issue.body || '').includes(alertMarker));
+              if (!isBotAlert) {
+                continue;
+              }
+              try {
+                await github.rest.issues.update({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  state: 'closed',
+                  state_reason: 'completed'
+                });
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: issue.number,
+                  body: `The weekly automated link check passed: [View workflow run](${runUrl}). Closing this alert issue automatically.`
+                });
+              } catch (err) {
+                core.warning(`Failed to auto-close link-checker issue #${issue.number}: ${err.message}`);
+              }
+            }
+
       - name: Upload link check report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: link-check-report
           path: linkcheck-full.log
-          retention-days: 30
+          retention-days: 7

@@ -1,9 +1,11 @@
 # site settings
 title: SECQUOIA
-subtitle: Info
-description: Systems Engineering via Classical and Quantum Optimization for Industrial Applications Research Group at Purdue University
+subtitle: Purdue University
+description: >-
+  Systems Engineering via Classical and Quantum Optimization for Industrial
+  Applications Research Group at Purdue University
 baseurl: "" # the subpath of your site, e.g. /blog
-url: https://SECQUOIA.github.io # the base hostname & protocol for your site
+url: https://secquoia.github.io # the base hostname & protocol for your site
 author: SECQUOIA
 university: Purdue University
 room: Forney Hall of Chemical Engineering, G027C
@@ -13,7 +15,7 @@ state: IN
 zip_code: 47907-2100
 country: USA
 formspreeEndpoint: https://formspree.io/f/xdorgoyp
-branch: master
+branch: main
 repo: SECQUOIA/SECQUOIA.github.io
 google_analytics: G-7SN6EM0RMM
 
@@ -34,11 +36,74 @@ socials:
 # build settings
 markdown: kramdown
 
+plugins:
+- jekyll-redirect-from
+
 sass:
   style: compressed
 
 exclude:
+- _sources/
 - "*.gemspec"
 - LICENSE.md
 - CONTRIBUTING.md
 - README.md
+- Dockerfile
+- validate.sh
+- resize_images.sh
+- scripts/
+- test/
+# Slide sources and other working files must never be copied into the
+# published site. Jekyll exclude globs also match nested paths, so keep this
+# list to file types that never belong anywhere in the site; drafts are kept
+# out through .gitignore (root-anchored) and scripts/check_repo_hygiene.sh
+# instead, because "*-draft.md" here would also drop a post whose slug ends
+# in -draft. PDFs belong in assets/pdf/.
+- "*.pptx"
+- "*.ppt"
+- "*.docx"
+- "*.key"
+- "*.zip"
+# Unreferenced raw camera originals stay in Git alongside their WebP twins for
+# scripts/check_webp_equivalents.sh, while deployed _site/ serves WebP plus
+# referenced social-preview and full-resolution article figures.
+- assets/images/members/*.jpg
+- assets/images/members/*.jpeg
+- assets/images/members/*.png
+# Alumni portraits stay in Git alongside their raw originals for provenance and
+# scripts/check_webp_equivalents.sh, but are excluded from deployed _site/ while
+# alumni render as compact text entries on /members/.
+- assets/images/members/AJCollins.webp
+- assets/images/members/AbigailDelaney.webp
+- assets/images/members/AkshayMahajan.webp
+- assets/images/members/AlanYi.webp
+- assets/images/members/AmandeepBhatia.webp
+- assets/images/members/AndreLimaAlambert.webp
+- assets/images/members/AzainKhalid.webp
+- assets/images/members/BenMurray.webp
+- assets/images/members/CarolinaTristan.webp
+- assets/images/members/ChaolongWang.webp
+- assets/images/members/DaleStager.webp
+- assets/images/members/DanielAnoruo.webp
+- assets/images/members/DhruvMendpara.webp
+- assets/images/members/HamtaBardool.webp
+- assets/images/members/HanjingXu.webp
+- assets/images/members/IagoLealDeFreitas.webp
+- assets/images/members/JoaoVictor.webp
+- assets/images/members/JuanRodriguez.webp
+- assets/images/members/KeeganDuffin.webp
+- assets/images/members/LukasPeng.webp
+- assets/images/members/MateoHuertasMarulanda.webp
+- assets/images/members/PedroMacielXavier.webp
+- assets/images/members/SaiKarthik.webp
+- assets/images/members/ZedongPeng.webp
+- assets/images/members/soumen.webp
+- assets/images/members/tarik-guler.webp
+- assets/images/posts/*.jpg
+- assets/images/posts/*.jpeg
+- assets/images/posts/*.png
+- assets/images/*.jpeg
+- assets/images/banner*.jpg
+- assets/images/book.png
+- assets/images/conference.jpg
+- assets/images/profile.png

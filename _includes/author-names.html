@@ -1,0 +1,22 @@
+{%- assign _in = include.author -%}
+{%- assign _out = "" | split: "" -%}
+{%- if _in and _in != empty -%}
+  {%- if _in.first -%}
+    {%- assign _raw = _in -%}
+  {%- else -%}
+    {%- assign _str = _in | strip -%}
+    {%- if _str != "" -%}
+      {%- assign _norm = _str | replace: ", and ", "|||" | replace: ", y ", "|||" | replace: ", и ", "|||" | replace: " and ", "|||" | replace: " y ", "|||" | replace: " и ", "|||" | replace: ", ", "|||" -%}
+      {%- assign _raw = _norm | split: "|||" -%}
+    {%- else -%}
+      {%- assign _raw = "" | split: "" -%}
+    {%- endif -%}
+  {%- endif -%}
+  {%- for _item in _raw -%}
+    {%- assign _clean = _item | strip -%}
+    {%- if _clean != "" -%}
+      {%- assign _out = _out | push: _clean -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{{- _out | join: "|||" -}}

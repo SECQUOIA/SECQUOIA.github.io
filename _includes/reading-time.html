@@ -1,0 +1,13 @@
+{%- assign rt_words = include.content | strip_html | number_of_words -%}
+{%- assign rt_lang = include.lang | default: 'en' | downcase | strip -%}
+{%- assign rt_wpm = 200 -%}
+{%- if rt_lang == 'ko' -%}{%- assign rt_wpm = 140 -%}{%- endif -%}
+{%- assign rt_round = rt_wpm | minus: 1 -%}
+{%- assign rt_minutes = rt_words | plus: rt_round | divided_by: rt_wpm -%}
+{%- if rt_minutes < 1 -%}{%- assign rt_minutes = 1 -%}{%- endif -%}
+{%- case rt_lang -%}
+  {%- when 'es' -%}{{ rt_minutes }} min de lectura
+  {%- when 'ko' -%}읽는 시간 약 {{ rt_minutes }}분
+  {%- when 'ru' -%}Время чтения: {{ rt_minutes }} мин
+  {%- else -%}{{ rt_minutes }} min read
+{%- endcase -%}
