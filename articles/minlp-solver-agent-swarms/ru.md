@@ -15,10 +15,9 @@ lang: ru
 translation_key: minlp-solver-agent-swarms
 nav-menu: false
 show_tile: false
+article_styles: true
+reference_previews: true
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *Скоординированные ИИ-агенты разработали математические методы, доказали их корректность и реализовали их в двух открытых оптимизационных решателях: SCIP и Discopt*
 

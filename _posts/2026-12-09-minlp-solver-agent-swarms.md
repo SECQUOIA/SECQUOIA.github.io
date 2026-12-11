@@ -13,10 +13,10 @@ date: 2026-12-09 08:00:00 -0500
 permalink: /minlp-solver-agent-swarms/
 lang: en
 translation_key: minlp-solver-agent-swarms
+article_styles: true
+reference_previews: true
+kind: article
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *Coordinated AI agents researched, proved, and implemented mathematical methods inside two open-source optimization solvers, SCIP and Discopt*
 

@@ -15,10 +15,9 @@ lang: es
 translation_key: minlp-solver-agent-swarms
 nav-menu: false
 show_tile: false
+article_styles: true
+reference_previews: true
 ---
-
-<link rel="stylesheet" href="{{ '/assets/css/ai-agents-research.css' | relative_url }}">
-<script defer src="{{ '/assets/js/reference-previews.js' | relative_url }}"></script>
 
 *Agentes de IA coordinados investigaron, demostraron e implementaron métodos matemáticos dentro de dos solucionadores de optimización de código abierto: SCIP y Discopt*
 
