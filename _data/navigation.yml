@@ -35,6 +35,8 @@ menu:
     url: /news/
   - title: DEI and Outreach
     url: /diversity/
+  - title: Values
+    url: /values/
   - title: Mission & Vision
     url: /mission/
   - title: Join Us
@@ -49,6 +51,7 @@ tiles:
   - /teaching/
   - /news/
   - /diversity/
+  - /values/
 
 footer_links:
   - title: Home

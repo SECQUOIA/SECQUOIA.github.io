@@ -5,6 +5,7 @@ image: assets/images/ideas.webp
 description: 'What we stand for as a research group'
 nav-menu: true
 banner_color: style4
+permalink: /values/
 ---
 
 <!-- markdownlint-disable MD033 -->
@@ -55,7 +56,7 @@ Academia has a [hidden curriculum](https://scatter.wordpress.com/2018/07/24/gues
 
 ### Support where you want to go
 
-SECQUOIA trains people for many paths: faculty positions, national labs, industry, startups, policy, and more. We support whatever direction is right for each person. Our [alumni](/2-members.html#alumni) reflect that range. Your goals here are part of why you are doing the work.
+SECQUOIA trains people for many paths: faculty positions, national labs, industry, startups, policy, and more. We support whatever direction is right for each person. Our [alumni](/members/#alumni) reflect that range. Your goals here are part of why you are doing the work.
 
 ### Take care of ourselves and each other
 
@@ -65,7 +66,7 @@ Rigorous, creative research requires whole people. Sleep, rest, and a life outsi
 
 ### Inclusion is not separate — it is foundational
 
-Who is in the room shapes what gets discovered. Building a group where people from all backgrounds can contribute their best work takes active, ongoing effort: in how we recruit, how we structure mentorship across cultural and personal differences, and how we notice and address the ways academic environments can exclude. See the [DEI and Outreach page](/8-diversity.html) for the full statement and ongoing initiatives.
+Who is in the room shapes what gets discovered. Building a group where people from all backgrounds can contribute their best work takes active, ongoing effort: in how we recruit, how we structure mentorship across cultural and personal differences, and how we notice and address the ways academic environments can exclude. See the [DEI and Outreach page](/diversity/) for the full statement and ongoing initiatives.
 
 ---
 
@@ -78,7 +79,7 @@ A practical guide to what these values look like day-to-day is in the [SECQUOIA 
 
 ## Interested in joining SECQUOIA?
 
-If these values resonate with how you want to work, we would like to hear from you. The [PhD Handbook](/handbook/) describes what the experience looks like in practice, and our [alumni](/2-members.html#alumni) show where it can lead.
+If these values resonate with how you want to work, we would like to hear from you. The [PhD Handbook](/handbook/) describes what the experience looks like in practice, and our [alumni](/members/#alumni) show where it can lead.
 
 <ul class="actions">
     <li><a href="/#contact" class="button icon fa-envelope">Get in touch</a></li>

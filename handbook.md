@@ -19,8 +19,6 @@ It is written primarily for PhD students, but much of it applies to everyone in 
 
 ---
 
----
-
 ## What is a PhD, really?
 
 A PhD is a training in original research. By the end, you should be able to identify a problem worth solving, develop a method to address it, and communicate what you found to a community that cares. The degree is a byproduct of that process.
@@ -276,7 +274,7 @@ When you work with people outside the lab, at other universities, national labs,
 ---
 
 <ul class="actions">
-    <li><a href="/9-values.html" class="button icon fa-arrow-left">Back to Values</a></li>
+    <li><a href="/values/" class="button icon fa-arrow-left">Back to Values</a></li>
     <li><a href="/#launch" class="button icon fa-home">Go back to launch page</a></li>
 </ul>
 
