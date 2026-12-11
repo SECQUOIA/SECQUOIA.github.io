@@ -4,11 +4,9 @@
     <meta charset="utf-8">
     <title>Redirecting&hellip;</title>
     <link rel="canonical" href="{{ page.redirect.to }}">
-    <meta http-equiv="refresh" content="0; url={{ page.redirect.to }}">
-    <meta name="robots" content="noindex">
     <script>
       (function () {
-        var target = {{ page.redirect.to | jsonify | replace: "</", "<\\/" }};
+        var target = {{ page.redirect.to | jsonify | replace: "</", "<\/" }};
         var search = window.location.search || "";
         var hash = window.location.hash || "";
         if (search && target.indexOf("?") === -1) {
@@ -23,6 +21,8 @@
         window.location.replace(target);
       })();
     </script>
+    <meta http-equiv="refresh" content="0; url={{ page.redirect.to }}">
+    <meta name="robots" content="noindex">
   </head>
   <body>
     <h1>Redirecting&hellip;</h1>
