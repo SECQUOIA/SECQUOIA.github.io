@@ -42,7 +42,7 @@ Para comparar dos configuraciones de reactores, por ejemplo, hay que optimizar l
 Cuando el proceso se modela con un simulador, encontrar las mejores condiciones de operación de un solo diseño exige simularlo muchas veces.
 Al combinar varias decisiones discretas —como el tipo y número de equipos, la cantidad de etapas o la ubicación de las alimentaciones y recirculaciones—, las alternativas se multiplican rápidamente hasta generar cientos o miles de configuraciones posibles, por lo que evaluarlas todas resulta demasiado costoso.
 
-Nuestra nueva preimpresión (*preprint*), [*Generalized Disjunctive Programming with Derivative-Free Configuration Search*](https://arxiv.org/abs/2611.05508) [[1]](#ref-lee2026gdp), estudia cómo encontrar buenos diseños con menos evaluaciones.
+Nuestra nueva [preimpresión (*preprint*) en arXiv](https://arxiv.org/abs/2611.05508), *Generalized Disjunctive Programming with Derivative-Free Configuration Search* [[1]](#ref-lee2026gdp), estudia cómo encontrar buenos diseños con menos evaluaciones.
 En varios problemas de prueba, los métodos de búsqueda evaluados encontraron los mejores diseños registrados después de explorar solo una pequeña parte del espacio de configuraciones.
 El mismo enfoque también funcionó con un simulador de procesos farmacéuticos y con un modelo de destilación catalítica en el que las formulaciones convencionales de optimización fallaron.
 
