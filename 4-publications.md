@@ -6,7 +6,9 @@ description: 'Journal Articles, Proceedings, Books, Preprints, and Presentations
 nav-menu: true
 banner_color: style3
 publications_controls: true
+permalink: /publications/
 redirect_from:
+  - /4-publications.html
   - /publications/articles.html
   - /publications/conferences.html
   - /publications/others.html
@@ -52,8 +54,8 @@ redirect_from:
 <section>
  <div class="inner">
   <ul class="actions">
-   <li><a href="/5-research.html" class="button">Explore Research Themes</a></li>
-   <li><a href="/6-software.html" class="button">Open-Source Software</a></li>
+   <li><a href="/research/" class="button">Explore Research Themes</a></li>
+   <li><a href="/software/" class="button">Open-Source Software</a></li>
    <li><a href="/#launch" class="button icon fa-arrow-left">Go back to launch page</a></li>
   </ul>
  </div>

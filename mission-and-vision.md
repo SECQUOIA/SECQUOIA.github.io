@@ -24,7 +24,7 @@ SECQUOIA develops optimization and decision-making methods—spanning classical 
 Make advanced optimization practical, trustworthy, and broadly accessible—including quantum-enhanced and AI-driven methods where they deliver measurable value—by unifying mathematical theory, scalable algorithms, benchmark libraries, and open tools across emerging computing hardware.
 
 <ul class="actions">
-  <li><a href="/5-research.html" class="button special">Explore Research</a></li>
-  <li><a href="/2-members.html" class="button">Meet the Team</a></li>
+  <li><a href="/research/" class="button special">Explore Research</a></li>
+  <li><a href="/members/" class="button">Meet the Team</a></li>
   <li><a href="/join/" class="button">Join Us</a></li>
 </ul>

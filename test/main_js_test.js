@@ -9,7 +9,7 @@ const rootDir = path.resolve(__dirname, '..');
 const siteDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(rootDir, '_site');
 const scriptPath = path.join(siteDir, 'assets/js/main.js');
 const homeHtmlPath = path.join(siteDir, 'index.html');
-const teachingHtmlPath = path.join(siteDir, '7-teaching.html');
+const teachingHtmlPath = path.join(siteDir, 'teaching/index.html');
 
 assert.ok(fs.existsSync(scriptPath), `Built script missing: ${scriptPath}`);
 assert.ok(fs.existsSync(homeHtmlPath), `Built homepage missing: ${homeHtmlPath}`);
@@ -38,7 +38,7 @@ assert.match(
 assert.match(teachingHtml, /<section\b[^>]*class="[^"]*\bspotlights\b/);
 
 // Verify any .scrolly fragment links in built HTML point to an existing id="..." on that page.
-for (const [label, html] of [['index.html', homeHtml], ['7-teaching.html', teachingHtml]]) {
+for (const [label, html] of [['index.html', homeHtml], ['teaching/index.html', teachingHtml]]) {
   const scrollyRe = /<a\b[^>]*class="[^"]*\bscrolly\b[^"]*"[^>]*href="#([^"]+)"/g;
   let m;
   while ((m = scrollyRe.exec(html)) !== null) {
@@ -480,7 +480,7 @@ function createMockEnv(options = {}) {
   const linkHome = env.createNode('a', { href: '/' }, 'Home');
   li1.appendChild(linkHome);
   const li2 = env.createNode('li');
-  const linkResearch = env.createNode('a', { href: '/5-research.html' }, 'Research');
+  const linkResearch = env.createNode('a', { href: '/research/' }, 'Research');
   li2.appendChild(linkResearch);
   const li3 = env.createNode('li');
   const linkSameHash = env.createNode('a', { href: '/#launch' }, 'Launch');

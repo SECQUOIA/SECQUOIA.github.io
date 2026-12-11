@@ -13,4 +13,4 @@ The tutorial covers the state of quantum computing for operations research, incl
 
 The abstract, the slides, and the hands-on Jupyter notebooks (runnable in Google Colab in Julia or Python) are available on the [tutorial page](/cbctq2026-tutorial/). The slides were revised on 27 September 2026 with layout fixes.
 
-[Back to News](/3-news.html){: .button .icon .fa-arrow-left }
+[Back to News](/news/){: .button .icon .fa-arrow-left }

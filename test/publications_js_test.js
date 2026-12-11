@@ -1,15 +1,15 @@
 'use strict';
 
 // Behavioral regression test for assets/js/publications.js against the real built
-// _site/4-publications.html and _site/2-members.html cross-links.
+// _site/publications/index.html and _site/members/index.html cross-links.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const rootDir = path.resolve(__dirname, '..');
 const siteDir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(rootDir, '_site');
-const htmlPath = path.join(siteDir, '4-publications.html');
-const membersHtmlPath = path.join(siteDir, '2-members.html');
+const htmlPath = path.join(siteDir, 'publications/index.html');
+const membersHtmlPath = path.join(siteDir, 'members/index.html');
 const scriptPath = path.join(siteDir, 'assets/js/publications.js');
 
 assert.ok(fs.existsSync(htmlPath), `Built HTML missing: ${htmlPath}`);
@@ -164,7 +164,7 @@ function appendInlineCitationNodes(itemEl, citeHtml) {
   }
 }
 
-// Parse real built 4-publications.html into lightweight DOM nodes.
+// Parse real built publications/index.html into lightweight DOM nodes.
 function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) {
   const root = createElement('body');
   const byId = {};
@@ -269,7 +269,7 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   let nextTimerId = 1;
 
   const locationObj = {
-    pathname: '/4-publications.html',
+    pathname: '/publications/',
     search: initialSearch,
     hash: initialHash,
   };
@@ -532,13 +532,13 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.equal(env.downloads.length, 0, 'must not trigger download when 0 exportable entries');
 }
 
-// 7. End-to-end member cross-links: every /4-publications.html?q=... link in built 2-members.html
+// 7. End-to-end member cross-links: every /publications/?q=... link in built members/index.html
 //    is executed through real assets/js/publications.js and must yield >= 1 matching publication
 {
   assert.ok(fs.existsSync(membersHtmlPath), `Built members HTML missing: ${membersHtmlPath}`);
   const membersHtml = fs.readFileSync(membersHtmlPath, 'utf8');
   const memberQueries = [];
-  const qRe = /href="[^"]*\/4-publications\.html(\?q=[^"]+)"/g;
+  const qRe = /href="[^"]*\/publications\/(\?q=[^"]+)"/g;
   let qm;
   while ((qm = qRe.exec(membersHtml)) !== null) {
     memberQueries.push(decodeHtmlEntities(qm[1]));
@@ -571,4 +571,4 @@ function buildDomFromBuiltHtml(initialSearch = '', initialHash = '', opts = {}) 
   assert.match(env.clipboardWrites[0], /^@[a-z]+\{/);
 }
 
-console.log('Verified assets/js/publications.js URL sync, debounced search, popstate, dynamic counts, multi-node search, TeX-escaped .bib export, and all 2-members.html cross-links');
+console.log('Verified assets/js/publications.js URL sync, debounced search, popstate, dynamic counts, multi-node search, TeX-escaped .bib export, and all members/index.html cross-links');

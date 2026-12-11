@@ -5,6 +5,9 @@ description: "SECQUOIA Group Members."
 image: assets/images/group2025.webp
 nav-menu: true
 banner_color: style2
+permalink: /members/
+redirect_from:
+  - /2-members.html
 ---
 
 <!-- markdownlint-disable MD033 -->
@@ -67,7 +70,7 @@ banner_color: style2
           {% include member-links.html member=person list_class="icons alumni-icons" %}
           {% if person.publications_query %}
           {% assign alumni_pub_q = person.publications_query | url_encode %}
-          <a href="{{ '/4-publications.html?q=' | append: alumni_pub_q | relative_url }}" class="alumni-pub-link" aria-label="Publications by {{ person.name | escape }}">Publications</a>
+          <a href="{{ '/publications/?q=' | append: alumni_pub_q | relative_url }}" class="alumni-pub-link" aria-label="Publications by {{ person.name | escape }}">Publications</a>
           {% endif %}
         </div>
         {% endif %}

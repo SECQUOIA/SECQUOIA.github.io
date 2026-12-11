@@ -13,7 +13,7 @@ show_tile: false
 <section id="welcome" aria-labelledby="welcome-heading">
   <h3 id="welcome-heading">Systems Engineering, Optimization, and Emerging Computing</h3>
   <p>
-    <strong>SECQUOIA</strong> (<strong>S</strong>ystems <strong>E</strong>ngineering via <strong>C</strong>lassical and <strong>Qu</strong>antum <strong>O</strong>ptimization for <strong>I</strong>ndustrial <strong>A</strong>pplications), led by <a href="/1-bernalde.html">Prof. David E. Bernal Neira</a> at Purdue University, develops rigorous algorithms and open-source software for discrete-continuous optimization, process systems engineering, quantum computing, and scientific AI.
+    <strong>SECQUOIA</strong> (<strong>S</strong>ystems <strong>E</strong>ngineering via <strong>C</strong>lassical and <strong>Qu</strong>antum <strong>O</strong>ptimization for <strong>I</strong>ndustrial <strong>A</strong>pplications), led by <a href="/bernalde/">Prof. David E. Bernal Neira</a> at Purdue University, develops rigorous algorithms and open-source software for discrete-continuous optimization, process systems engineering, quantum computing, and scientific AI.
   </p>
 </section>
 
@@ -25,8 +25,8 @@ show_tile: false
 </section>
 
 <ul class="actions">
-  <li><a href="/5-research.html" class="button special">Explore Research</a></li>
-  <li><a href="/4-publications.html" class="button">Publications</a></li>
+  <li><a href="/research/" class="button special">Explore Research</a></li>
+  <li><a href="/publications/" class="button">Publications</a></li>
   <li><a href="/join/" class="button">Join Us</a></li>
 </ul>
 

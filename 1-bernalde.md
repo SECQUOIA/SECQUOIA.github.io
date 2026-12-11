@@ -5,6 +5,9 @@ image: assets/images/conference.webp
 description: Prof. David E. Bernal Neira
 nav-menu: true
 banner_color: style1
+permalink: /bernalde/
+redirect_from:
+  - /1-bernalde.html
 ---
 
 <!-- markdownlint-disable MD033 -->
@@ -22,7 +25,7 @@ banner_color: style1
     <h2>Long Biography</h2>
 
     <p>
-      David E. Bernal Neira is the Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering at Purdue University. He leads the <a href="index.html">SECQUOIA</a> research group (Systems Engineering via Classical and QUantum Optimization for Industrial Applications) and co-directs the Center for Operations and Optimization in Process Systems (COOPS). His research develops theory, algorithms, and open-source software for discrete-continuous nonlinear optimization, and explores how quantum and other emerging computing architectures can address challenging problems in chemical and process systems engineering. His group applies these methods to energy and infrastructure systems, process intensification and control, computational chemistry, machine learning, and decision-making under uncertainty.
+      David E. Bernal Neira is the Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering at Purdue University. He leads the <a href="/">SECQUOIA</a> research group (Systems Engineering via Classical and QUantum Optimization for Industrial Applications) and co-directs the Center for Operations and Optimization in Process Systems (COOPS). His research develops theory, algorithms, and open-source software for discrete-continuous nonlinear optimization, and explores how quantum and other emerging computing architectures can address challenging problems in chemical and process systems engineering. His group applies these methods to energy and infrastructure systems, process intensification and control, computational chemistry, machine learning, and decision-making under uncertainty.
     </p>
 
     <p>
@@ -32,14 +35,14 @@ banner_color: style1
 
   <h2>Short Biography</h2>
 
-  <p>David E. Bernal Neira is the Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering at Purdue University, where he leads the <a href="index.html">SECQUOIA</a> research group and co-directs the Center for Operations and Optimization in Process Systems. He develops optimization theory, algorithms, and software and studies quantum and emerging computing methods for chemical, energy, and infrastructure systems. Before Purdue, he was a research scientist at NASA's Quantum Artificial Intelligence Laboratory and an associate scientist at the Universities Space Research Association. He earned his Ph.D. from Carnegie Mellon University.</p>
+  <p>David E. Bernal Neira is the Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering at Purdue University, where he leads the <a href="/">SECQUOIA</a> research group and co-directs the Center for Operations and Optimization in Process Systems. He develops optimization theory, algorithms, and software and studies quantum and emerging computing methods for chemical, energy, and infrastructure systems. Before Purdue, he was a research scientist at NASA's Quantum Artificial Intelligence Laboratory and an associate scientist at the Universities Space Research Association. He earned his Ph.D. from Carnegie Mellon University.</p>
 
   <h2>Extra-Short Biography</h2>
 
-  <p>David E. Bernal Neira is Purdue's Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering and leads the <a href="index.html">SECQUOIA</a> research group in optimization and quantum computing.</p>
+  <p>David E. Bernal Neira is Purdue's Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering and leads the <a href="/">SECQUOIA</a> research group in optimization and quantum computing.</p>
 
   <p>
-    <a href="files/cv.html">Full curriculum vitae</a> ·
+    <a href="/files/cv.html">Full curriculum vitae</a> ·
     <a href="https://scholar.google.com/citations?user=8s6SR7YAAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a> ·
     <a href="https://orcid.org/0000-0002-8308-5016" target="_blank" rel="noopener noreferrer">ORCID</a> ·
     <a href="https://github.com/bernalde" target="_blank" rel="noopener noreferrer">GitHub</a> ·
@@ -52,7 +55,7 @@ banner_color: style1
 
   <ul>
     <li><strong>Mitchel Papanicolas Family/Del Ray Glass Company Assistant Professor of Chemical Engineering</strong>, <em>Davidson School of Chemical Engineering, Purdue University</em> (2023–present; named professorship since 2026)</li>
-    <li><strong>Principal Investigator, <a href="index.html">SECQUOIA</a></strong>, <em>Purdue University</em> (2023–present)</li>
+    <li><strong>Principal Investigator, <a href="/">SECQUOIA</a></strong>, <em>Purdue University</em> (2023–present)</li>
     <li><strong>Co-director, Center for Operations and Optimization in Process Systems (COOPS)</strong>, <em>Purdue University</em> (2024–present)</li>
     <li><strong>Artificial Intelligence Liaison</strong>, <em>Davidson School of Chemical Engineering, Purdue University</em> (2026–present)</li>
     <li><strong>Member, inaugural cohort of Purdue College of Engineering Emerging Research Leaders</strong>, <em>Purdue University</em> (2026–present)</li>
@@ -98,7 +101,7 @@ banner_color: style1
 
   <h2>Teaching</h2>
 
-  <p>See the <a href="7-teaching.html">teaching page</a> for more on teaching experience and philosophy. Courses taught by Prof. Bernal include:</p>
+  <p>See the <a href="/teaching/">teaching page</a> for more on teaching experience and philosophy. Courses taught by Prof. Bernal include:</p>
 
   <ul>
     <li>Process Dynamics and Control — Purdue CHE 456 (Fall 2023, Fall 2024, Fall 2025, Fall 2026)</li>
@@ -129,7 +132,7 @@ banner_color: style1
 
   <h2>Publications</h2>
 
-  <p>Please see the <a href="4-publications.html">publications page</a>.</p>
+  <p>Please see the <a href="/publications/">publications page</a>.</p>
 
   <h2>Navigation</h2>
 
