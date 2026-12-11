@@ -215,3 +215,15 @@
 			}
 		}
 	}
+
+	#launch.tiles {
+		article:last-child:nth-child(odd) {
+			width: 100%;
+		}
+
+		@include breakpoint(medium) {
+			article:last-child:nth-child(odd) {
+				width: 100% !important;
+			}
+		}
+	}
