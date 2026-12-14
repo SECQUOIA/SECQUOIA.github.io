@@ -16,6 +16,10 @@ vendor/
 .rvm
 rbenv/
 
+# Python
+__pycache__/
+*.py[cod]
+
 # Local LaTeX authoring sources and review screenshots
 /_sources/
 

@@ -18,3 +18,13 @@ gdp-configuration-search:
   - lang: es
     label: Español
     url: /es/gdp-configuration-search/
+minlp-solver-agent-swarms:
+  - lang: en
+    label: English
+    url: /minlp-solver-agent-swarms/
+  - lang: es
+    label: Español
+    url: /es/minlp-solver-agent-swarms/
+  - lang: ru
+    label: Русский
+    url: /ru/minlp-solver-agent-swarms/

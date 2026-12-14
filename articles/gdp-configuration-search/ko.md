@@ -42,7 +42,7 @@ reference_previews: true
 공정을 시뮬레이터로 모델링하는 경우에는 설계 하나의 최적 운전 조건을 찾는 데에만 시뮬레이션을 여러 차례 실행해야 한다.
 여기에 장치 종류와 수, 단수, 원료 투입이나 재순환 위치 같은 이산적 선택지가 조합되면 가능한 구성이 순식간에 수백, 수천 개로 불어나 이를 모두 평가하기에는 비용이 지나치게 커진다.
 
-새 프리프린트(사전공개 논문) [*Generalized Disjunctive Programming with Derivative-Free Configuration Search*](https://arxiv.org/abs/2611.05508) [[1]](#ref-lee2026gdp)에서는 더 적은 평가로 좋은 설계를 찾는 방법을 연구했다.
+새 [arXiv 프리프린트(사전공개 논문)](https://arxiv.org/abs/2611.05508) *Generalized Disjunctive Programming with Derivative-Free Configuration Search* [[1]](#ref-lee2026gdp)에서는 더 적은 평가로 좋은 설계를 찾는 방법을 연구했다.
 여러 시험 문제에서 평가한 탐색 방법들은 전체 구성 중 일부만 탐색하고도 지금까지 확인된 최선의 설계를 찾았다.
 같은 접근법을 의약품 공정 시뮬레이터와 기존 최적화 정식화가 제대로 풀지 못한 촉매 증류 모델에도 적용할 수 있었다.
 

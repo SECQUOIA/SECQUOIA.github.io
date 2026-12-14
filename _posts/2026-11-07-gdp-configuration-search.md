@@ -42,7 +42,7 @@ To compare two reactor arrangements, for example, we may need to optimize the te
 When a simulator models the process, finding the best operating conditions for just one design can require many simulation runs.
 As discrete choices about equipment types and counts, stage numbers, and feed or recycle locations combine, the alternatives quickly multiply into hundreds or thousands of possible configurations, making it too expensive to evaluate them all.
 
-Our new preprint, [*Generalized Disjunctive Programming with Derivative-Free Configuration Search*](https://arxiv.org/abs/2611.05508) [[1]](#ref-lee2026gdp), studies how to find good designs with fewer evaluations.
+Our new [arXiv preprint](https://arxiv.org/abs/2611.05508), *Generalized Disjunctive Programming with Derivative-Free Configuration Search* [[1]](#ref-lee2026gdp), studies how to find good designs with fewer evaluations.
 On several test problems, the search methods we evaluated reached the best recorded designs after exploring only a small part of the configuration space.
 The same approach also worked with a pharmaceutical process simulator and with a catalytic distillation model where conventional optimization formulations failed to find competitive designs.
 
