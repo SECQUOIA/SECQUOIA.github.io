@@ -81,11 +81,21 @@ def verify_redirect_stub(site, rel_path, expected_target, errors)
   unless canonical == expected_target
     errors << "#{rel_path}: redirect canonical #{canonical.inspect} != expected #{expected_target.inspect}"
   end
-  script_text = doc.at_css("head script")&.text.to_s
+  script_node = doc.at_css("head script")
+  refresh_node = doc.at_css('head meta[http-equiv="refresh"]')
+  script_text = script_node&.text.to_s
   unless script_text.include?("window.location.search") &&
          script_text.include?("window.location.hash") &&
          script_text.include?("window.location.replace")
     errors << "#{rel_path}: redirect stub script missing query/hash-preserving window.location.replace logic"
+  end
+  if script_node && refresh_node
+    head_children = doc.css("head > *")
+    script_idx = head_children.index(script_node)
+    refresh_idx = head_children.index(refresh_node)
+    if script_idx.nil? || refresh_idx.nil? || script_idx > refresh_idx
+      errors << "#{rel_path}: redirect <script> must precede <meta http-equiv=\"refresh\"> in <head>"
+    end
   end
 end
 
@@ -140,8 +150,11 @@ CANONICAL_PAGES.each do |spec|
     ].each do |selector, attr|
       doc.css(selector).each do |node|
         val = node[attr].to_s.strip
-        if resolve_relative_target(site, spec[:slug], val) == false
+        resolved = resolve_relative_target(site, spec[:slug], val)
+        if resolved == false
           errors << "#{canonical_rel}: unresolved relative #{selector} #{val.inspect}"
+        elsif selector == "a[href]" && resolved == canonical_path
+          errors << "#{canonical_rel}: depth-sensitive self-referencing relative link #{val.inspect} must be root-relative"
         end
       end
     end
@@ -220,6 +233,7 @@ html_files = Dir.glob(File.join(site, "**/*.html")).sort
 abort "No HTML files found in #{site}" if html_files.empty?
 
 redirect_rel_paths = {}
+redirect_targets = {}
 checked_pages = 0
 checked_posts = 0
 expected_news_href = "#{baseurl}/news/"
@@ -232,6 +246,7 @@ html_files.each do |path|
 
   if refresh_target
     redirect_rel_paths[rel] = true
+    redirect_targets[rel] = refresh_target
     if refresh_target.match?(DEPRECATED_URL_RE)
       errors << "#{rel}: redirect stub targets deprecated numbered URL #{refresh_target.inspect} (multi-hop chain)"
     end
@@ -269,6 +284,16 @@ end
 
 errors << "Expected >= 20 built post/translation pages with BlogPosting JSON-LD, found #{checked_posts}" if checked_posts < 20
 
+# General 2-hop redirect-chain guard: no same-site redirect stub may target another redirect stub
+redirect_targets.each do |rel, target|
+  next unless target.start_with?("#{site_root_url}/")
+  target_path = target.delete_prefix("#{site_root_url}/").split(/[?#]/, 2).first.to_s
+  target_rel = target_path.empty? || target_path.end_with?("/") ? "#{target_path}index.html" : target_path
+  if redirect_rel_paths[target_rel]
+    errors << "#{rel}: redirect stub chains to another redirect stub #{target_rel.inspect} (#{target.inspect})"
+  end
+end
+
 # Raw-text scan across all non-redirect .html, .js, .xml, .json files in _site/
 text_extensions = %w[.html .js .xml .json]
 scanned_text_files = 0
@@ -300,51 +325,76 @@ Dir.glob(File.join(site, "**/*")).sort.each do |path|
   end
 end
 
-# 7. Liquid fixture verification of _layouts/post.html Back to News exact-href heuristic:
-#    external .../news/... links and /news/?category=... must NOT suppress the Back to News button,
-#    while an explicit href="/news/" link MUST prevent duplication.
+# 7. Liquid fixture verification of _layouts/post.html Back to News exact-href heuristic
+#    and _layouts/redirect.html </script> escape & query/hash handling.
+jekyll_site = Jekyll::Site.new(Jekyll.configuration("source" => root, "quiet" => true))
 post_layout_src = File.read(File.join(root, "_layouts/post.html"))
 footer_snippet = post_layout_src[/\{\%-?\s*assign canonical_news_href.*?\{\%\s*endunless\s*\%\}/m]
 if footer_snippet.nil?
   errors << "_layouts/post.html: expected canonical_news_href exact-href Back to News guard"
 else
-  jekyll_site = Jekyll::Site.new(Jekyll.configuration("source" => root, "quiet" => true))
   tpl = jekyll_site.liquid_renderer.file("post-back-to-news-fixture").parse(footer_snippet)
-  ext_content = '<p>Read more at <a href="https://engineering.purdue.edu/ChE/news/2026-story">Purdue News</a> or <a href="/news/?category=tutorial">tutorials</a>.</p>'
+  ext_content = "<p>Read more at <a href=\"https://engineering.purdue.edu/ChE/news/2026-story\">Purdue News</a> or <a href=\"#{expected_news_href}?category=tutorial\">tutorials</a>.</p>"
   rendered_ext = tpl.render!({ "content" => ext_content, "page" => { "url" => "/sample-post/", "lang" => "en" } }, registers: { site: jekyll_site })
-  unless rendered_ext.include?('href="/news/"')
+  unless rendered_ext.include?("href=\"#{expected_news_href}\"")
     errors << "_layouts/post.html: external .../news/... or /news/?category=... link falsely suppressed Back to News button"
   end
 
-  manual_content = '<p><a href="/news/" class="button icon fa-arrow-left">Back to News</a></p>'
+  manual_content = "<p><a href=\"#{expected_news_href}\" class=\"button icon fa-arrow-left\">Back to News</a></p>"
   rendered_manual = tpl.render!({ "content" => manual_content, "page" => { "url" => "/sample-post/", "lang" => "en" } }, registers: { site: jekyll_site })
   if rendered_manual.include?("Back to News")
-    errors << "_layouts/post.html: explicit href=\"/news/\" failed to deduplicate Back to News button"
+    errors << "_layouts/post.html: explicit href=#{expected_news_href.inspect} failed to deduplicate Back to News button"
   end
+end
+
+redirect_layout_src = File.read(File.join(root, "_layouts/redirect.html"))
+redirect_tpl = jekyll_site.liquid_renderer.file("redirect-layout-fixture").parse(redirect_layout_src)
+escaped_html = redirect_tpl.render!(
+  { "page" => { "redirect" => { "to" => "https://example.org/a</script>b" } } },
+  registers: { site: jekyll_site }
+)
+escaped_script = Nokogiri::HTML(escaped_html).at_css("head script")&.text.to_s
+if escaped_script.include?("<\\\\/") || !escaped_script.include?('<\/script>')
+  errors << "_layouts/redirect.html: expected single-backslash <\\/ escape for '</script>', got #{escaped_script.inspect}"
 end
 
 # 8. Runtime JS execution of built redirect stub script via Node (when available / enforced in CI)
 node_bin = ENV["PATH"].to_s.split(File::PATH_SEPARATOR).map { |d| File.join(d, "node") }.find { |p| File.file?(p) && File.executable?(p) }
+node_verified = false
 if node_bin
   pub_stub = File.read(File.join(site, "4-publications.html"))
   pub_script = Nokogiri::HTML(pub_stub).at_css("head script")&.text.to_s
+  pre_query_script = Nokogiri::HTML(
+    redirect_tpl.render!({ "page" => { "redirect" => { "to" => "#{site_root_url}/publications/?type=Preprint#year-2026" } } }, registers: { site: jekyll_site })
+  ).at_css("head script")&.text.to_s
+  pre_hash_script = Nokogiri::HTML(
+    redirect_tpl.render!({ "page" => { "redirect" => { "to" => "#{site_root_url}/software/#mindtpy" } } }, registers: { site: jekyll_site })
+  ).at_css("head script")&.text.to_s
   node_check = <<~'JS'
     const assert = require('node:assert/strict');
     const vm = require('node:vm');
-    const scriptSrc = process.argv[1];
-    function runWith(search, hash) {
+    const [pubScript, preQueryScript, preHashScript, escapedScript, siteRoot] = process.argv.slice(1);
+    function runWith(src, search, hash) {
       let replaced = null;
       const sandbox = { window: { location: { search, hash, replace(u) { replaced = u; } } } };
-      vm.runInNewContext(scriptSrc, sandbox);
+      vm.runInNewContext(src, sandbox);
       return replaced;
     }
-    assert.equal(runWith('', ''), 'https://secquoia.github.io/publications/');
-    assert.equal(runWith('?q=Peng', ''), 'https://secquoia.github.io/publications/?q=Peng');
-    assert.equal(runWith('?q=Peng', '#year-2026'), 'https://secquoia.github.io/publications/?q=Peng#year-2026');
-    assert.equal(runWith('', '#year-2026'), 'https://secquoia.github.io/publications/#year-2026');
+    assert.equal(runWith(pubScript, '', ''), `${siteRoot}/publications/`);
+    assert.equal(runWith(pubScript, '?q=Peng', ''), `${siteRoot}/publications/?q=Peng`);
+    assert.equal(runWith(pubScript, '?q=Peng', '#year-2026'), `${siteRoot}/publications/?q=Peng#year-2026`);
+    assert.equal(runWith(pubScript, '', '#year-2026'), `${siteRoot}/publications/#year-2026`);
+    // Target already carrying ? and # takes precedence without duplicating delimiters
+    assert.equal(runWith(preQueryScript, '?q=other', '#other'), `${siteRoot}/publications/?type=Preprint#year-2026`);
+    // Target carrying only # inserts inbound query before # and keeps target's #
+    assert.equal(runWith(preHashScript, '?src=old', '#other'), `${siteRoot}/software/?src=old#mindtpy`);
+    // Escaped </script> decodes cleanly to the exact target string
+    assert.equal(runWith(escapedScript, '', ''), 'https://example.org/a</script>b');
   JS
-  _out, err, status = Open3.capture3(node_bin, "-e", node_check, pub_script)
-  unless status.success?
+  _out, err, status = Open3.capture3(node_bin, "-e", node_check, pub_script, pre_query_script, pre_hash_script, escaped_script, site_root_url)
+  if status.success?
+    node_verified = true
+  else
     errors << "redirect stub runtime JS check failed: #{err.strip}"
   end
 elsif ENV["CI"] == "true" || ENV["REQUIRE_NODE"] == "1"
@@ -352,4 +402,4 @@ elsif ENV["CI"] == "true" || ENV["REQUIRE_NODE"] == "1"
 end
 
 abort errors.join("\n") unless errors.empty?
-puts "Verified Wave 3A canonical permalinks (8 pages), #{redirect_rel_paths.length} redirect stubs (query/hash preserving), Person JSON-LD, sitemap.xml hygiene, #{checked_posts} post Back-to-News buttons, and zero deprecated links across #{checked_pages} HTML pages (#{scanned_text_files} text files scanned)"
+puts "Verified Wave 3A canonical permalinks (8 pages), #{redirect_rel_paths.length} redirect stubs (query/hash preserving, node_vm=#{node_verified}), Person JSON-LD, sitemap.xml hygiene, #{checked_posts} post Back-to-News buttons, and zero deprecated links across #{checked_pages} HTML pages (#{scanned_text_files} text files scanned)"
