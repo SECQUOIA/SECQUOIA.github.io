@@ -25,7 +25,7 @@ reference_previews: true
 
 <div class="resource-bar" role="region" aria-label="Artículo, suplementos y código">
   <span class="resource-label">Recursos:</span>
-  <span class="resource-todo">Artículo en arXiv (TODO: enlace pendiente)</span>
+  <a href="https://sergey-gusev94.github.io/minlp-bench/paper.pdf">Preimpresión (PDF)</a>
   <a href="https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf">Suplemento A (PDF)</a>
   <a href="https://sergey-gusev94.github.io/minlp-bench/supplement-b.pdf">Suplemento B (PDF)</a>
   <a href="https://github.com/sergey-gusev94/minlp-bench">Repositorio y protocolo</a>
@@ -912,7 +912,7 @@ Los títulos de los temas se mantienen en inglés para coincidir con los capítu
 <div class="csl-left-margin">[4] </div><div class="csl-right-inline">S. Gusev y D. E. Bernal Neira, <span>«AI agent swarms as researchers: Progress, challenges, and open questions»</span>, preimpresión en arXiv <a href="https://arxiv.org/abs/2609.35719">arXiv:2609.35719</a>, 2026.</div>
 </div>
 <div id="ref-gusev2026minlp" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[5] </div><div class="csl-right-inline">S. Gusev y D. E. Bernal Neira, <span>«Automated research on the mathematics and algorithms of MINLP solvers with agent swarms»</span>, preimpresión en arXiv <code>[PLACEHOLDER: arXiv URL]</code>, Universidad Purdue, diciembre de 2026.</div>
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">S. Gusev y D. E. Bernal Neira, <span>«Automated research on the mathematics and algorithms of MINLP solvers with agent swarms»</span>, <a href="https://sergey-gusev94.github.io/minlp-bench/">preimpresión</a>, Universidad Purdue, diciembre de 2026.</div>
 </div>
 <div id="ref-hojny2025scip" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[6] </div><div class="csl-right-inline">C. Hojny <em>et al.</em>, <span>«The SCIP optimization suite 10.0»</span>, preimpresión en arXiv <a href="https://arxiv.org/abs/2511.18580">arXiv:2511.18580</a>, 2025. Sitio web: <a href="https://www.scipopt.org/">scipopt.org</a>.</div>

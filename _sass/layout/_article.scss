@@ -382,16 +382,12 @@ $gold-bold: #d4c294;
     margin-right: 0.25em;
   }
 
-  a,
-  .resource-todo {
+  a {
     display: inline-flex;
     align-items: center;
     padding: 0.18em 0.6em;
     border-radius: 0.3em;
     text-decoration: none;
-  }
-
-  a {
     border: 1px solid var(--input-border, rgba($gold, 0.55));
     background: var(--surface, #292a2b);
     font-weight: 600;
@@ -406,13 +402,6 @@ $gold-bold: #d4c294;
       outline: 2px solid var(--highlight, #{$gold-bold});
       outline-offset: 2px;
     }
-  }
-
-  .resource-todo {
-    border: 1px dashed var(--border, rgba($gold, 0.4));
-    background: transparent;
-    color: var(--fg-light, #bdb8ad);
-    font-weight: 500;
   }
 }
 

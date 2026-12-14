@@ -25,7 +25,7 @@ reference_previews: true
 
 <div class="resource-bar" role="region" aria-label="Статья, приложения и код">
   <span class="resource-label">Материалы:</span>
-  <span class="resource-todo">Статья на arXiv (TODO: ссылка появится позже)</span>
+  <a href="https://sergey-gusev94.github.io/minlp-bench/paper.pdf">Препринт (PDF)</a>
   <a href="https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf">Приложение A (PDF)</a>
   <a href="https://sergey-gusev94.github.io/minlp-bench/supplement-b.pdf">Приложение B (PDF)</a>
   <a href="https://github.com/sergey-gusev94/minlp-bench">Репозиторий и протокол</a>
@@ -913,7 +913,7 @@ reference_previews: true
 <div class="csl-left-margin">[4] </div><div class="csl-right-inline">S. Gusev, D. E. Bernal Neira, <span>«AI agent swarms as researchers: Progress, challenges, and open questions»</span>, препринт arXiv <a href="https://arxiv.org/abs/2609.35719">arXiv:2609.35719</a>, 2026.</div>
 </div>
 <div id="ref-gusev2026minlp" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[5] </div><div class="csl-right-inline">S. Gusev, D. E. Bernal Neira, <span>«Automated research on the mathematics and algorithms of MINLP solvers with agent swarms»</span>, препринт arXiv <code>[PLACEHOLDER: arXiv URL]</code>, Университет Пердью, дек. 2026.</div>
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">S. Gusev, D. E. Bernal Neira, <span>«Automated research on the mathematics and algorithms of MINLP solvers with agent swarms»</span>, <a href="https://sergey-gusev94.github.io/minlp-bench/">препринт</a>, Университет Пердью, дек. 2026.</div>
 </div>
 <div id="ref-hojny2025scip" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[6] </div><div class="csl-right-inline">C. Hojny и др., <span>«The SCIP optimization suite 10.0»</span>, препринт arXiv <a href="https://arxiv.org/abs/2511.18580">arXiv:2511.18580</a>, 2025. Сайт: <a href="https://www.scipopt.org/">scipopt.org</a>.</div>

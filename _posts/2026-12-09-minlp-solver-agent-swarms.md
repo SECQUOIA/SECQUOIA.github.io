@@ -24,7 +24,7 @@ kind: article
 
 <div class="resource-bar" role="region" aria-label="Paper, supplements, and code">
   <span class="resource-label">Resources:</span>
-  <span class="resource-todo">Paper on arXiv (TODO: link pending)</span>
+  <a href="https://sergey-gusev94.github.io/minlp-bench/paper.pdf">Preprint (PDF)</a>
   <a href="https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf">Supplement A (PDF)</a>
   <a href="https://sergey-gusev94.github.io/minlp-bench/supplement-b.pdf">Supplement B (PDF)</a>
   <a href="https://github.com/sergey-gusev94/minlp-bench">Campaign repo &amp; protocol</a>
@@ -911,7 +911,7 @@ Each chapter link opens directly to the corresponding section in [Supplement A](
 <div class="csl-left-margin">[4] </div><div class="csl-right-inline">S. Gusev and D. E. Bernal Neira, <span>“AI agent swarms as researchers: Progress, challenges, and open questions,”</span> arXiv preprint <a href="https://arxiv.org/abs/2609.35719">arXiv:2609.35719</a>, 2026.</div>
 </div>
 <div id="ref-gusev2026minlp" class="csl-entry" role="listitem">
-<div class="csl-left-margin">[5] </div><div class="csl-right-inline">S. Gusev and D. E. Bernal Neira, <span>“Automated research on the mathematics and algorithms of MINLP solvers with agent swarms,”</span> arXiv preprint <code>[PLACEHOLDER: arXiv URL]</code>, Purdue University, Dec. 2026.</div>
+<div class="csl-left-margin">[5] </div><div class="csl-right-inline">S. Gusev and D. E. Bernal Neira, <span>“Automated research on the mathematics and algorithms of MINLP solvers with agent swarms,”</span> <a href="https://sergey-gusev94.github.io/minlp-bench/">preprint</a>, Purdue University, Dec. 2026.</div>
 </div>
 <div id="ref-hojny2025scip" class="csl-entry" role="listitem">
 <div class="csl-left-margin">[6] </div><div class="csl-right-inline">C. Hojny <em>et al.</em>, <span>“The SCIP optimization suite 10.0,”</span> arXiv preprint <a href="https://arxiv.org/abs/2511.18580">arXiv:2511.18580</a>, 2025. Website: <a href="https://www.scipopt.org/">scipopt.org</a>.</div>
