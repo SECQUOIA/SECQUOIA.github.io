@@ -14,12 +14,12 @@
     <path d="M 48 204 h 316" stroke="#625e55"/>
     <text x="48" y="262" fill="#e2c68f" font-size="26" font-weight="bold">Предложить, отобрать</text>
     <text x="48" y="298" fill="#e2c68f" font-size="26" font-weight="bold">и доказать.</text>
-    <text x="48" y="358" fill="#e5e3df" font-size="23">Выдвинуть идеи, отобрать</text>
-    <text x="48" y="394" fill="#e5e3df" font-size="23">их на медленных или</text>
-    <text x="48" y="430" fill="#e5e3df" font-size="23">нерешённых моделях</text>
-    <text x="48" y="466" fill="#e5e3df" font-size="23">MINLPLib, доказать</text>
-    <text x="48" y="502" fill="#e5e3df" font-size="23">корректность и проверить</text>
-    <text x="48" y="538" fill="#e5e3df" font-size="23">округление.</text>
+    <text x="48" y="358" fill="#e5e3df" font-size="23">Выдвинуть идеи, проверить</text>
+    <text x="48" y="394" fill="#e5e3df" font-size="23">их на задачах MINLPLib,</text>
+    <text x="48" y="430" fill="#e5e3df" font-size="23">которые решаются долго</text>
+    <text x="48" y="466" fill="#e5e3df" font-size="23">или пока не решены,</text>
+    <text x="48" y="502" fill="#e5e3df" font-size="23">доказать корректность и</text>
+    <text x="48" y="538" fill="#e5e3df" font-size="23">проверить округление.</text>
   </g>
   <path d="M 384 122 h 26 m -8 -7 l 8 7 -8 7" fill="none" stroke="#e2c68f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   <g class="step" font-family="DejaVu Sans Condensed, sans-serif">

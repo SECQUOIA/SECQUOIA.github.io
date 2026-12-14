@@ -118,7 +118,7 @@ L 297.616422 49.68
      </g>
     </g>
     <g id="text_6">
-     <text style="font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #333333" x="228.008211" y="302.786295" transform="rotate(-0 228.008211 302.786295)">Models</text>
+     <text style="font-size: 10.4px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #333333" x="228.008211" y="302.785483" transform="rotate(-0 228.008211 302.785483)">Instances</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
@@ -316,7 +316,7 @@ L 297.616422 271.584
     <text style="font-weight: 700; font-size: 9.1px; font-family: 'DejaVu Sans'; fill: #202122" transform="translate(179.717515 258.846982)">(new optima)</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202122" x="258.244278" y="21.68" transform="rotate(-0 258.244278 21.68)">Portfolio models: certified optima</text>
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #202122" x="258.244278" y="21.68" transform="rotate(-0 258.244278 21.68)">Certified portfolio optima</text>
    </g>
    <g id="legend_1">
     <g id="patch_15">

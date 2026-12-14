@@ -15,8 +15,8 @@
     <text x="48" y="262" fill="#e2c68f" font-size="26" font-weight="bold">Proponer, filtrar y</text>
     <text x="48" y="298" fill="#e2c68f" font-size="26" font-weight="bold">demostrar.</text>
     <text x="48" y="358" fill="#e5e3df" font-size="23">Generar ideas matemáticas,</text>
-    <text x="48" y="394" fill="#e5e3df" font-size="23">filtrarlas en modelos lentos o</text>
-    <text x="48" y="430" fill="#e5e3df" font-size="23">sin resolver de MINLPLib y</text>
+    <text x="48" y="394" fill="#e5e3df" font-size="23">filtrarlas en instancias lentas</text>
+    <text x="48" y="430" fill="#e5e3df" font-size="23">o sin resolver de MINLPLib y</text>
     <text x="48" y="466" fill="#e5e3df" font-size="23">demostrar su validez</text>
     <text x="48" y="502" fill="#e5e3df" font-size="23">revisando el redondeo</text>
     <text x="48" y="538" fill="#e5e3df" font-size="23">numérico.</text>

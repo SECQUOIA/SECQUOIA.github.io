@@ -54,21 +54,23 @@ Like those headline results, most of that output remained standalone theory with
 This time, we pointed agent swarms at an applied mathematical field where theory becomes a usable tool: **general MINLP solvers**.
 An optimization solver takes a mathematical model of a decision and searches for the best valid answer it can find, together with a mathematical guarantee on how close that answer is to the best possible one.
 MINLP models combine discrete choices (yes-or-no decisions or whole numbers) with nonlinear objectives or constraints describing physics or costs.
-In the field's standard benchmark library, MINLPLib, those models come from water-pumping networks, AC power grids, nuclear reactor fuel reloading, facility siting, paper-roll cutting, chemical blending, and sports league scheduling.
+An *instance* is a model with a specific set of input data.
+The instances in MINLPLib, the field's standard benchmark library, come from water-pumping networks, AC power grids, nuclear reactor fuel reloading, facility siting, paper-roll cutting, chemical blending, and sports league scheduling.
 
 **Traditionally, solver research advances one mathematical structure, proof, implementation, and paper at a time. Here, we had agent swarms run the entire loop, from mathematical ideas and proofs to working code and benchmarks inside two general MINLP solvers.**
 Our new manuscript, *Automated research on the mathematics and algorithms of MINLP solvers with agent swarms* [[5]](#ref-gusev2026minlp), reports one campaign lasting under two months at under $2,000 a month in combined flat-rate Claude and OpenAI subscriptions.
 The swarms ran that workflow across forks of [SCIP](https://www.scipopt.org/) [[6]](#ref-hojny2025scip) and [Discopt](https://github.com/jkitchin/discopt) [[7]](#ref-kitchin2026discopt), evaluating each candidate method on [MINLPLib](https://www.minlplib.org/) [[8]](#ref-bussieck2003minlplib).
 
-Across 56 mathematical topics evaluated on MINLPLib, 34 passed our benchmark bar to be enabled by default in our SCIP fork (`SCIP-final`) and 37 in our Discopt fork (`Discopt-final`), meaning each delivered a measurable gain without adding wrong results or causing clear slowdowns on other models.
-At a 10-minute limit across all 1,609 AMPL-format MINLPLib models against bug-patched baselines (`SCIP-base` and `Discopt-base`), `SCIP-final` solves about 11% more models (991 vs. 894) and `Discopt-final` solves 20% more (795 vs. 662).
+Across 56 mathematical topics evaluated on MINLPLib, 34 passed our benchmark bar to be enabled by default in our SCIP fork (`SCIP-final`) and 37 in our Discopt fork (`Discopt-final`), meaning each delivered a measurable gain without adding wrong results or causing clear slowdowns on other instances.
+We tested both forks against their bug-patched baselines (`SCIP-base` and `Discopt-base`) on all 1,609 MINLPLib instances in AMPL format.
+With a 10-minute limit per instance, `SCIP-final` solves about 11% more instances than its baseline (991 vs. 894) and `Discopt-final` solves 20% more (795 vs. 662).
 Both cut the shifted geometric mean solve time by more than a quarter and add zero new wrong results.
 
 **This is not solver parameter tuning or heuristic tweaking.**
 Every merged feature adds a proved mathematical method (a tighter bound, a valid cut, a reformulation, or an exact algorithm) triggered automatically from a model's algebraic structure.
 
 Separately, we noticed that the exact Boolean dynamic-programming methods from this campaign ([Supplement A, Ch. 38](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=559)) apply straight away to pure quadratic unconstrained binary optimization (QUBO) benchmarks and can be extended even further.
-At the end of this post, we include a short follow-up on [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), where this line of work closed dozens of open portfolio models and sharply tightened certified bounds on large unsolved independent-set graphs.
+At the end of this post, we include a short follow-up on [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), where this line of work closed dozens of open portfolio instances and sharply tightened certified bounds on large unsolved independent-set graphs.
 
 <h2 class="unnumbered" id="why-solver-research">What MINLP solvers do</h2>
 
@@ -76,7 +78,7 @@ SCIP and Discopt are general solvers: they accept models across application doma
 As a general solver searches, it maintains two numbers.
 The **primal value** is the objective value of the best valid decision found so far.
 The **dual bound** is a mathematical limit proving that no valid decision can beat a given objective value.
-A model is solved when those two numbers meet within default tolerances (certifying global optimality) or when the solver proves that no valid decision exists.
+An instance is solved when those two numbers meet within default tolerances (certifying global optimality) or when the solver proves that no valid decision exists.
 
 To compute a dual bound, solvers relax hard discrete or nonlinear constraints into an easier problem (a **relaxation**) whose best value is always at least as good as the true optimum, so no valid decision can beat it.
 They tighten that relaxation with **cuts** (valid inequalities that trim the relaxed search space without excluding any valid decision), reformulations, tighter variable bounds, or exact algorithms on recognized structures.
@@ -85,7 +87,7 @@ Because a single flawed inequality or floating-point rounding slip can eliminate
 - **Mathematical validity:** a proof that the method holds for every model with the assumed structure.
 - **Automatic recognition:** detection of the structure solely from the model's algebra, never from instance names or labels.
 - **Numerical safety:** validity for every point the solver accepts under finite-precision floating-point tolerances.
-- **Bounded overhead:** negligible slowdown on models that lack the target structure.
+- **Bounded overhead:** negligible slowdown on instances that lack the target structure.
 
 Meeting all four requirements brings together two kinds of AI research that have mostly stayed separate.
 One uses AI to prove theorems on paper, without ever integrating them into real software or handling floating-point rounding.
@@ -109,7 +111,7 @@ All 56 measured topics moved through a three-stage protocol ([Figure 1](#researc
     <li>
       <span class="step-number" aria-hidden="true">01</span>
       <h3>Propose, screen, and prove.</h3>
-      <p>Generate mathematical ideas, screen against slow or unsolved MINLPLib models, and prove validity while checking floating-point rounding.</p>
+      <p>Generate mathematical ideas, screen them on slow or unsolved MINLPLib instances, and prove validity while checking floating-point rounding.</p>
     </li>
     <li>
       <span class="step-number" aria-hidden="true">02</span>
@@ -129,7 +131,7 @@ Agents ran inside [T3 Code](https://github.com/pingdotgg/t3code), an orchestrati
 Features entered our forks of [SCIP](https://github.com/sergey-gusev94/scip-dev) (a mature C solver) and [Discopt](https://github.com/sergey-gusev94/discopt-dev) (a newer Python solver with a Rust core).
 Each candidate was tested against a bug-patched baseline (`SCIP-base` or `Discopt-base`, the upstream solver plus fixes for bugs the agents uncovered and reported).
 No agent session approved its own proofs or code: fresh agents from different model families reviewed derivations, numerical-safety arguments, and implementations.
-A feature is **merged on** by default only when it improves its target models beyond timing noise, adds zero new wrong results, and does not cause clear slowdowns on other models.
+A feature is **merged on** by default only when it improves performance on its target instances beyond timing noise, adds zero new wrong results, and does not cause clear slowdowns on other instances.
 Features that help on specific targets without meeting that stricter default-on bar are **merged off** behind a manual switch, and mathematically valid ideas that show no practical gain on MINLPLib are left **not merged**.
 Full benchmark tolerances, noise calibration, and harness rules appear in the manuscript and in [PROTOCOL.md](https://github.com/sergey-gusev94/minlp-bench/blob/main/PROTOCOL.md).
 
@@ -137,11 +139,11 @@ Our own role was engineering and overseeing the workflow rather than writing pro
 
 <h2 class="unnumbered" id="results-on-minlplib">Results on MINLPLib</h2>
 
-Across all 1,609 MINLPLib models at both 1-minute and 10-minute limits, `SCIP-final` and `Discopt-final` solve substantially more models than `SCIP-base` and `Discopt-base` without adding a single new wrong result or solver error ([Table 1](#table-1-title)).
-**Even in a 1-minute run, both forks already solve more models than their baselines solve in 10 minutes (`SCIP-final` solves 918 vs. 894; `Discopt-final` solves 743 vs. 662).**
+At both the 1-minute and 10-minute limits, `SCIP-final` and `Discopt-final` solve a substantially larger share of the 1,609 MINLPLib instances than `SCIP-base` and `Discopt-base` without adding a single new wrong result or solver error ([Table 1](#table-1-title)).
+**Even in a 1-minute run, both forks already solve more instances than their baselines solve in 10 minutes (`SCIP-final` solves 918 vs. 894; `Discopt-final` solves 743 vs. 662).**
 
 <div class="results-table">
-  <p id="table-1-title" class="table-title"><strong>Table 1.</strong> Final 1-minute and 10-minute comparisons across all 1,609 MINLPLib models.</p>
+  <p id="table-1-title" class="table-title"><strong>Table 1.</strong> Final 1-minute and 10-minute comparisons across all 1,609 MINLPLib instances.</p>
   <div class="table-scroll" role="region" aria-labelledby="table-1-title" tabindex="0">
     <table>
       <thead>
@@ -217,22 +219,23 @@ Across all 1,609 MINLPLib models at both 1-minute and 10-minute limits, `SCIP-fi
       </tbody>
     </table>
   </div>
-  <p class="table-note">Relative time is the shifted geometric mean time ratio across all 1,609 models (1 s shift at 1 minute, 10 s shift at 10 minutes; unsolved runs counted at the time limit; lower is better). Wrong counts incorrect answers or bounds; Error counts solver failures. Neither fork adds new wrong results, solver errors, or significant slowdowns on mutually solved models, and each inherits its baseline wrong and error counts unchanged. At 1 minute, neither fork misses any baseline solve; at 10 minutes, <code>Discopt-final</code> gains 134 newly solved models and misses 1 borderline baseline solve (net +133). At 10 minutes, 4 new infeasibility claims per fork lack a MINLPLib reference (5 in <code>SCIP-final</code> and 4 in <code>Discopt-final</code> at 1 minute).</p>
+  <p class="table-note">Relative time is the shifted geometric mean time ratio across all 1,609 instances (1 s shift at 1 minute, 10 s shift at 10 minutes; unsolved runs counted at the time limit; lower is better). Wrong counts incorrect answers or bounds; Error counts solver failures. Neither fork adds new wrong results, solver errors, or significant slowdowns on instances solved by both versions, and each inherits its baseline wrong and error counts unchanged. At 1 minute, neither fork misses any baseline solve; at 10 minutes, <code>Discopt-final</code> gains 134 newly solved instances and misses 1 borderline baseline solve (net +133). At 10 minutes, 4 new infeasibility claims per fork lack a MINLPLib reference (5 in <code>SCIP-final</code> and 4 in <code>Discopt-final</code> at 1 minute).</p>
 </div>
 
 Both `SCIP-final` and `Discopt-final` stay ahead across every time budget above 1 second ([Figure 2](#minlplib-cactus)).
-On models that lack the targeted structures in the 10-minute run, runtimes stay virtually unchanged, with non-target shifted geometric mean time ratios of 1.002 in `SCIP-final` and 1.000 in `Discopt-final` (see the per-instance scatter plot in the manuscript).
+On instances that lack the targeted structures in the 10-minute run, runtimes stay virtually unchanged, with non-target shifted geometric mean time ratios of 1.002 in `SCIP-final` and 1.000 in `Discopt-final` (see the per-instance scatter plot in the manuscript).
 
 <figure id="minlplib-cactus" class="article-figure">
   <a href="{{ '/assets/images/minlp-solver-agent-swarms/minlplib-cactus-en.png' | relative_url }}" title="Open the MINLPLib 600-second progress chart at full size">
-    <img src="{{ '/assets/images/minlp-solver-agent-swarms/minlplib-cactus-en.webp' | relative_url }}" alt="Two-panel cumulative progress chart showing two curves per solver at a 600-second solver limit across 1,609 MINLPLib models on a shared vertical scale. SCIP-final solves 991 models versus 894 for SCIP-base; Discopt-final solves 795 versus 662 for Discopt-base." width="1632" height="656" loading="lazy" decoding="async">
+    <img src="{{ '/assets/images/minlp-solver-agent-swarms/minlplib-cactus-en.webp' | relative_url }}" alt="Two-panel cumulative progress chart showing two curves per solver at a 600-second solver limit across 1,609 MINLPLib instances on a shared vertical scale. SCIP-final solves 991 instances versus 894 for SCIP-base; Discopt-final solves 795 versus 662 for Discopt-base." width="1632" height="656" loading="lazy" decoding="async">
   </a>
-  <figcaption><strong>Figure 2.</strong> MINLPLib models solved by wall-clock time (log scale, 600 s solver limit) for <code>SCIP-final</code> and <code>Discopt-final</code> versus <code>SCIP-base</code> and <code>Discopt-base</code>.</figcaption>
+  <figcaption><strong>Figure 2.</strong> MINLPLib instances solved by wall-clock time (log scale, 600 s solver limit) for <code>SCIP-final</code> and <code>Discopt-final</code> versus <code>SCIP-base</code> and <code>Discopt-base</code>.</figcaption>
 </figure>
 
-Most gains come from recurring problem structures rather than uniform speedups: just three families (`squfl`, `autocorr`, and `sssd`) make up 6% of MINLPLib yet account for 40% of `SCIP-final`'s and 34% of `Discopt-final`'s newly solved models.
-Both forks also settle hard open benchmark models, certifying global optimality on 10 models that still listed open gaps on MINLPLib (as of December 7, 2026) and improving dual bounds on unsolved models more often than they worsen them (153 improved vs. 87 worsened in `SCIP-final`; 286 vs. 49 in `Discopt-final`).
-Two newly certified optima strictly beat MINLPLib's best listed value (both are minimization models, so lower is better): `tls12` (93.8 vs. 96.8, with the returned solution independently confirmed in exact rational arithmetic on the original model) and `sonet25v6` (−30,820 vs. −30,660, certifying optimality for a solution previously listed in QPLIB [[12]](#ref-furini2019qplib)).
+Most gains come from recurring problem structures rather than uniform speedups: just three families (`squfl`, `autocorr`, and `sssd`) make up 6% of MINLPLib yet account for 40% of `SCIP-final`'s and 34% of `Discopt-final`'s newly solved instances.
+Both forks certify global optimality for 10 instances that still had open gaps in MINLPLib as of December 7, 2026.
+On unsolved instances, both forks improve dual bounds more often than they worsen them (153 improved vs. 87 worsened in `SCIP-final`; 286 vs. 49 in `Discopt-final`).
+Two newly certified optima strictly beat MINLPLib's best listed value (both are minimization instances, so lower is better): `tls12` (93.8 vs. 96.8, with the returned solution independently confirmed in exact rational arithmetic on the original model) and `sonet25v6` (−30,820 vs. −30,660, certifying optimality for a solution previously listed in QPLIB [[12]](#ref-furini2019qplib)).
 
 Separately, as a byproduct of the campaign, the agents surfaced **83 upstream solver issue reports** across SCIP, Discopt, and their dependencies (cataloged in the [`minlp-bench` issue table](https://github.com/sergey-gusev94/minlp-bench#solver-repositories-and-baselines)).
 
@@ -242,13 +245,13 @@ Aggregate benchmark numbers hide the actual research.
 To give a concrete example of what the agents built, consider **exact Boolean optimization** ([Supplement A, Ch. 38](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=559)).
 This feature runs by default in both forks, drives much of the gains on `autocorr` and `sporttournament`, and is one of the topics that introduced a substantial new mathematical result: a proved bound on the dynamic-programming table size for break minimization with no prior statement found in the literature.
 
-In MINLPLib's `sporttournament` models, a round-robin league's match schedule is fixed, and the problem is to assign a home and away team to each game so that teams have as few **breaks** (two consecutive home games or two consecutive away games) as possible [[13]](#ref-elf2003breaks).
+In MINLPLib's `sporttournament` instances, a round-robin league's match schedule is fixed, and the problem is to assign a home and away team to each game so that teams have as few **breaks** (two consecutive home games or two consecutive away games) as possible [[13]](#ref-elf2003breaks).
 For 44 teams (`sporttournament44`), the model has 946 binary home-or-away choices, giving 2<sup>946</sup> possible home/away assignments.
 Both baselines time out after 10 minutes.
 With the new feature enabled, `SCIP-final` (110.8 s) and `Discopt-final` (115.7 s) both return a certified global optimum before ordinary branch-and-bound search even starts.
 Specialized solvers had already proved these tournament optima on Mittelmann's QUBO-QPLIB benchmark [[14]](#ref-mittelmann2026qubo); what is new here is proving the frontier-width bound and having general MINLP solvers recognize and solve the structure automatically.
 
-How does the solver spot it without reading the model's name?
+How does the solver spot it without reading the instance name?
 Once the solver recognizes that a model reduces to minimizing an unconstrained binary quadratic, it builds the interaction graph of which pairs of binary variables multiply each other.
 Because a team's breaks only link its games in neighboring rounds, those interactions split into consecutive rounds of 22 games, with edges only between adjacent rounds and each game touching at most two neighbors per side.
 A dynamic program sweeps through the rounds while tracking only the active frontier of processed games that still interact with later rounds, at most 22 + 1 = 23 games (2<sup>23</sup> partial states).
@@ -272,13 +275,13 @@ As far as those checks found, the rest had appeared only in papers or specialize
 Other enabled features span very different application domains:
 
 - **Paper-roll cutting (`tls`):** Assigning cutting patterns to numbered slots creates severe symmetry and weak relaxations. Ordering slots canonically lets a pruned search over sorted pattern combinations certify `tls12` in 3.4 seconds before branching ([Supp. A, Ch. 39](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=575)).
-- **Facility allocation (`squfl`) and shared-service queues (`sssd`):** In `squfl`, fixing which facilities open lets the solver compute each customer's cheapest continuous supply in closed form, eliminating all supply variables before a dedicated search ([Supp. A, Ch. 7](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=123)). In `sssd`, each queueing station decouples once customers are assigned, letting the solver rewrite the nonlinear queue costs into exact station patterns ([Supp. A, Ch. 47](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=668)). Together, those two families contribute roughly a quarter of the newly solved models in each fork.
+- **Facility allocation (`squfl`) and shared-service queues (`sssd`):** In `squfl`, fixing which facilities open lets the solver compute each customer's cheapest continuous supply in closed form, eliminating all supply variables before a dedicated search ([Supp. A, Ch. 7](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=123)). In `sssd`, each queueing station decouples once customers are assigned, letting the solver rewrite the nonlinear queue costs into exact station patterns ([Supp. A, Ch. 47](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=668)). Together, those two families contribute roughly a quarter of the newly solved instances in each fork.
 - **Variable-speed water pumps (`waterno2`):** Relaxing cubic pump-power and quadratic pressure-head equations separately loses the physical rule that pumping against positive head requires power. Whenever network constraints force a minimum head <em>H</em> ≥ <em>d</em> > 0 for an active pump, scaling symmetry certifies <em>P</em> ≥ <em>kqH</em> (where <em>P</em> is power, <em>q</em> is flow, <em>H</em> is head, and <em>k</em> > 0 is a constant), and the solver adds the linear floor <em>P</em> ≥ <em>kdq</em> alongside linear tangent inequalities for shared station losses ([Supp. A, Ch. 8](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=146)).
 - **AC power grids:** Relaxing polar sine and cosine terms separately loses the unit-circle identity and opposite-angle sign relations; adding linear cone cuts lets `SCIP-final` solve `powerflow0009p` and `transswitch0009p`, which `SCIP-base` leaves unsolved ([Supp. A, Ch. 16](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=251)). Separately, a chordal positive-semidefinite decomposition captures coupling across grid cycles, proving `powerflow0057p` infeasible in about 3 seconds in both forks and giving `Discopt-final` tighter root bounds ([Supp. A, Ch. 24](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=354)).
-- **Nuclear fuel reloading (`nuclear`):** Combining fuel-reactivity caps with bilinear eigenvalue equations yields a certified ratio upper bound that improves dual bounds on unsolved reactor models. This idea first appeared in our September theory corpus and now runs automatically inside both forks ([Supp. A, Ch. 28](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=417)).
+- **Nuclear fuel reloading (`nuclear`):** Combining fuel-reactivity caps with bilinear eigenvalue equations yields a certified ratio upper bound that improves dual bounds on unsolved fuel reloading instances. This idea first appeared in our September theory corpus and now runs automatically inside both forks ([Supp. A, Ch. 28](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=417)).
 
 The benchmark gate also kept mathematically valid work out of the default builds when it did not pay off in practice.
-For instance, agents derived new **book cuts** for bounded quadratic stars ([Supp. A, Ch. 21](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=317)) that tightened root bounds in standalone tests, yet left the feature not merged in Discopt because the Discopt baseline already solved every matching model and the cuts showed no solve-time gain.
+For instance, agents derived new **book cuts** for bounded quadratic stars ([Supp. A, Ch. 21](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=317)) that tightened root bounds in standalone tests, yet left the feature not merged in Discopt because the Discopt baseline already solved every matching instance and the cuts showed no solve-time gain.
 
 Appendix C of the manuscript walks through these and additional topics in greater detail (including clustering, multiperiod blending, and geometric tours).
 Beyond the 56 measured topics in [Supplement A](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf), [Supplement B](https://sergey-gusev94.github.io/minlp-bench/supplement-b.pdf) collects **27 proved results** not yet implemented in a solver, including small-block lifts for positive semidefinite constraints ([Ch. 4](https://sergey-gusev94.github.io/minlp-bench/supplement-b.pdf#page=17)) and an exact convexity test and conic reformulation for a class of indefinite mixed-integer quadratic programs ([Ch. 2](https://sergey-gusev94.github.io/minlp-bench/supplement-b.pdf#page=9)).
@@ -294,17 +297,17 @@ Second, the mathematical proofs rely on natural-language review rather than form
 Adding Lean verification to the protocol would be a small tweak, mainly a budget trade-off in extra tokens and compute.
 Separately, general MINLP solvers still do not typically produce machine-checkable certificates for their dual bounds.
 
-The fact that gains follow the benchmark also points to a practical opportunity: teams facing a recurring industrial optimization problem can assemble a benchmark from their own models and steer agent swarms directly toward the structures that matter to them.
+The fact that gains follow the benchmark also points to a practical opportunity: teams facing a recurring industrial optimization problem can assemble a benchmark from their own problem instances and steer agent swarms directly toward the structures that matter to them.
 In our judgment, the 56 measured topics and 27 unmeasured theory results represent years of manual research and two-solver engineering compressed into one campaign.
 **For us, the shift is clear: human effort moves from hand-crafting one method at a time to engineering the research system**, building better benchmarks, tightening verification contracts, auditing edge cases, and turning mathematics into open tools people can actually run.
 
 <h2 class="unnumbered" id="follow-up-qoblib">Beyond MINLPLib: QUBO and QOBLIB</h2>
 
 Separately from the MINLPLib manuscript [[5]](#ref-gusev2026minlp), we saw that the exact Boolean dynamic-programming methods from [Supplement A, Ch. 38](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=559) apply straight away to pure QUBO benchmarks and can be extended further.
-Applied directly, they prove optimality for all 11 QPLIB tournament models that still lacked a proof in our reference data set (`QUBOLib.jl`) and pair naturally with our QUBO preprocessing tools across thousands of benchmark models.
+Applied directly, they prove optimality for all 11 QPLIB tournament instances that still lacked a proof in our reference data set (`QUBOLib.jl`) and pair naturally with our QUBO preprocessing tools across thousands of benchmark instances.
 
-On [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), exact dynamic programming (DP) solved all 64 ten-asset portfolio models in **2.84 s total**, including 38 that the baseline solver left open after an hour.
-We used floating-point dual bounds from [HiGHS](https://highs.dev/) 1.16.1 to certify optimality for 24 of 64 models with 50 assets and all 8 models with 200 assets at λ = 10⁻⁶ ([Figure 4](#qoblib-spotlight)).
+On [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), exact dynamic programming (DP) solved all 64 ten-asset portfolio instances in **2.84 s total**, including 38 that the baseline solver left open after an hour.
+We used floating-point dual bounds from [HiGHS](https://highs.dev/) 1.16.1 to certify optimality for 24 of 64 instances with 50 assets and all 8 instances with 200 assets at λ = 10⁻⁶ ([Figure 4](#qoblib-spotlight)).
 Even after rounding down, the bounds exceeded the integer just below the optimum by at least 0.8508 and 0.8576, respectively.
 
 On `07-independentset`, exact state-merged DP with clique-cover pruning solved 30 of 50 graphs.
@@ -316,7 +319,7 @@ Our [code and technical report](https://github.com/SECQUOIA/qubo-dp-qoblib) cove
 
 <figure id="qoblib-spotlight" class="article-figure">
   <a href="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-en.png' | relative_url }}" title="Open the QOBLIB follow-up chart at full size">
-    <img src="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-en.webp' | relative_url }}" alt="Two-panel QOBLIB follow-up chart. Left: certified portfolio optima rise from 26 to 64 of 64 on 10-asset models, from 16 to 24 of 64 on 50-asset models (tightening bounds on all 48 previously open models, leaving 40 open), and from 0 to 8 of 8 on 200-asset lambda=1e-6 models. Right: certified LP upper bounds drop archived 2-hour bounds on four unsolved independent-set graphs (frb100-40 from 328 to 100, keller6 from 243 to 63, C4000-5 from 4,000 to 403, sorrell7 from 268 to 237)." width="1600" height="736" loading="lazy" decoding="async">
+    <img src="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-en.webp' | relative_url }}" alt="Two-panel QOBLIB follow-up chart. Left: certified portfolio optima rise from 26 to 64 of 64 on 10-asset instances, from 16 to 24 of 64 on 50-asset instances (tightening bounds on all 48 previously open instances, leaving 40 open), and from 0 to 8 of 8 on 200-asset instances with lambda=1e-6. Right: certified LP upper bounds drop archived 2-hour bounds on four unsolved independent-set graphs (frb100-40 from 328 to 100, keller6 from 243 to 63, C4000-5 from 4,000 to 403, sorrell7 from 268 to 237)." width="1600" height="736" loading="lazy" decoding="async">
   </a>
   <figcaption><strong>Figure 4.</strong> The left panel compares certified optima on <code>06-portfolio</code> with the archived one-hour runs and <a href="https://github.com/ZIB-AOPT/QOBLIB/pull/105">QIcing (PR #105)</a>. The right panel compares certified LP upper bounds on four unsolved graphs with the archived two-hour runs. We computed all 382 solutions submitted to QOBLIB on Dantzig. Only the LP bounds for the unsolved graphs came from an 18-core Xeon workstation. The archived runs used different hardware.</figcaption>
 </figure>

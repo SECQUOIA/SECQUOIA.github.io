@@ -15,8 +15,8 @@
     <text x="48" y="262" fill="#e2c68f" font-size="26" font-weight="bold">Propose, screen, and</text>
     <text x="48" y="298" fill="#e2c68f" font-size="26" font-weight="bold">prove.</text>
     <text x="48" y="358" fill="#e5e3df" font-size="23">Generate mathematical ideas,</text>
-    <text x="48" y="394" fill="#e5e3df" font-size="23">screen against slow or</text>
-    <text x="48" y="430" fill="#e5e3df" font-size="23">unsolved MINLPLib models,</text>
+    <text x="48" y="394" fill="#e5e3df" font-size="23">screen them on slow or</text>
+    <text x="48" y="430" fill="#e5e3df" font-size="23">unsolved MINLPLib instances,</text>
     <text x="48" y="466" fill="#e5e3df" font-size="23">and prove validity while</text>
     <text x="48" y="502" fill="#e5e3df" font-size="23">checking floating-point</text>
     <text x="48" y="538" fill="#e5e3df" font-size="23">rounding.</text>

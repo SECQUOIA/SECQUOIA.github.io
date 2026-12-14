@@ -158,8 +158,8 @@ TOPICS_TEXT = {
 
 QOBLIB_TEXT = {
     "en": {
-        "left_title": "Portfolio models: certified optima",
-        "left_xlabel": "Models",
+        "left_title": "Certified portfolio optima",
+        "left_xlabel": "Instances",
         "left_groups": [
             "10-asset (64)\nArchived 1 h baseline",
             "10-asset (64)\nExact DP (2.84 s)",
@@ -177,7 +177,7 @@ QOBLIB_TEXT = {
     },
     "es": {
         "left_title": "Portafolios: óptimos certificados",
-        "left_xlabel": "Modelos",
+        "left_xlabel": "Instancias",
         "left_groups": [
             "10 activos (64)\nBase archivada (1 h)",
             "10 activos (64)\nPD exacta (2,84 s)",
@@ -186,7 +186,7 @@ QOBLIB_TEXT = {
             "200 activos, λ=1e-6 (8)\nQIcing (PR #105)",
             "200 activos, λ=1e-6 (8)\nOA-MILP (HiGHS)",
         ],
-        "left_legend": ["Óptimo certificado", "Abierto (cota mejorada)", "Abierto (previo)"],
+        "left_legend": ["Óptimo certificado", "Abierta (cota mejorada)", "Abierta (antes)"],
         "right_title": "Grafos (conj. indep.): cotas superiores",
         "right_xlabel": "Cota sup. conj. indep. máx. (escala log.)",
         "right_legend": ["Base archivada (2 h)", "Cota LP certificada"],
@@ -195,7 +195,7 @@ QOBLIB_TEXT = {
     },
     "ru": {
         "left_title": "Портфели: доказанные оптимумы",
-        "left_xlabel": "Модели",
+        "left_xlabel": "Задачи",
         "left_groups": [
             "10 активов (64)\nАрхив. база (1 ч)",
             "10 активов (64)\nТочное ДП (2,84 с)",
@@ -265,9 +265,9 @@ def render_covers(langs=("en", "es", "ru")):
     font_title = ImageFont.truetype(str(FONT_COND_BOLD), 50)
     font_sub = ImageFont.truetype(str(FONT_COND), 20)
     tags = {
-        "en": "MINLPLIB · 1,609 MODELS",
-        "es": "MINLPLIB · 1.609 MODELOS",
-        "ru": "MINLPLIB · 1609 МОДЕЛЕЙ",
+        "en": "MINLPLIB · 1,609 INSTANCES",
+        "es": "MINLPLIB · 1.609 INSTANCIAS",
+        "ru": "MINLPLIB · 1609 ЗАДАЧ",
     }
     sublabels = {
         "en": "TWO OPEN-SOURCE SOLVERS · SCIP & DISCOPT",
@@ -576,7 +576,7 @@ def render_qoblib_spotlight(langs=("en", "es", "ru")):
     ]
     left_notes = {
         "en": ["26/64", "64/64\n(all 38 closed)", "16/64", "24/64\n(+40 tightened)", "0/8", "8/8\n(new optima)"],
-        "es": ["26/64", "64/64\n(los 38 cerrados)", "16/64", "24/64\n(+40 mejorados)", "0/8", "8/8\n(nuevos óptimos)"],
+        "es": ["26/64", "64/64\n(las 38 resueltas)", "16/64", "24/64\n(+40 cotas mejores)", "0/8", "8/8\n(nuevos óptimos)"],
         "ru": ["26/64", "64/64\n(все 38 закрыты)", "16/64", "24/64\n(+40 с усил. оц.)", "0/8", "8/8\n(новые оптимумы)"],
     }
 
@@ -750,21 +750,21 @@ def render_qoblib_spotlight(langs=("en", "es", "ru")):
 CACTUS_TEXT = {
     "en": {
         "xlabel": "Wall-clock time (s, log scale)",
-        "ylabel": "Models solved (of 1,609)",
+        "ylabel": "Instances solved (of 1,609)",
         "limit": "600 s solver limit",
         "thousands": ",",
         "decimal": ".",
     },
     "es": {
         "xlabel": "Tiempo de reloj (s, escala log.)",
-        "ylabel": "Modelos resueltos (de 1.609)",
+        "ylabel": "Instancias resueltas (de 1.609)",
         "limit": "Límite de 600 s",
         "thousands": ".",
         "decimal": ",",
     },
     "ru": {
         "xlabel": "Время решения (с, лог. шкала)",
-        "ylabel": "Решённые модели (из 1609)",
+        "ylabel": "Решённые задачи (из 1609)",
         "limit": "Лимит решателя 600 с",
         "thousands": " ",
         "decimal": ",",

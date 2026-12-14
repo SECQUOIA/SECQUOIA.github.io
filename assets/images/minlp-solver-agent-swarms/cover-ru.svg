@@ -8,7 +8,7 @@
   <text x="56" y="357" font-family="DejaVu Sans Condensed, sans-serif" font-size="50" font-weight="bold" fill="#f4f0e8">доказательств к коду</text>
   <line x1="56" y1="431" x2="148" y2="431" stroke="#ceb888" stroke-width="2.5"/>
   <text x="56" y="467" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">ДВА ОТКРЫТЫХ РЕШАТЕЛЯ · SCIP И DISCOPT</text>
-  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · 1609 МОДЕЛЕЙ</text>
+  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · 1609 ЗАДАЧ</text>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <!-- Subtle outer panel -->
