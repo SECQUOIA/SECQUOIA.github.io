@@ -158,12 +158,11 @@ TOPICS_TEXT = {
 
 QOBLIB_TEXT = {
     "en": {
-        "suptitle": "",
         "left_title": "Portfolio models: certified optima",
         "left_xlabel": "Models",
         "left_groups": [
             "10-asset (64)\nArchived 1 h baseline",
-            "10-asset (64)\nExact DP (1.97 s)",
+            "10-asset (64)\nExact DP (2.84 s)",
             "50-asset (64)\nArchived 1 h baseline",
             "50-asset (64)\nOA-MILP (HiGHS)",
             "200-asset, λ=1e-6 (8)\nQIcing (PR #105)",
@@ -173,16 +172,15 @@ QOBLIB_TEXT = {
         "right_title": "Independent-set graphs: upper bounds",
         "right_xlabel": "Upper bound on max independent set (log scale)",
         "right_legend": ["Archived 2 h baseline", "Certified LP bound"],
-        "footnote": "",
+        "footnote": "We computed all 382 submitted solutions on Dantzig. We used the 18-core Xeon workstation only for LP bounds on unsolved graphs.",
         "sec_unit": "s",
     },
     "es": {
-        "suptitle": "",
         "left_title": "Portafolios: óptimos certificados",
         "left_xlabel": "Modelos",
         "left_groups": [
             "10 activos (64)\nBase archivada (1 h)",
-            "10 activos (64)\nPD exacta (1,97 s)",
+            "10 activos (64)\nPD exacta (2,84 s)",
             "50 activos (64)\nBase archivada (1 h)",
             "50 activos (64)\nOA-MILP (HiGHS)",
             "200 activos, λ=1e-6 (8)\nQIcing (PR #105)",
@@ -192,16 +190,15 @@ QOBLIB_TEXT = {
         "right_title": "Grafos (conj. indep.): cotas superiores",
         "right_xlabel": "Cota sup. conj. indep. máx. (escala log.)",
         "right_legend": ["Base archivada (2 h)", "Cota LP certificada"],
-        "footnote": "",
+        "footnote": "En Dantzig calculamos las 382 soluciones enviadas a QOBLIB. Solo usamos el Xeon de 18 núcleos para las cotas de LP de los grafos sin resolver.",
         "sec_unit": "s",
     },
     "ru": {
-        "suptitle": "",
         "left_title": "Портфели: доказанные оптимумы",
         "left_xlabel": "Модели",
         "left_groups": [
             "10 активов (64)\nАрхив. база (1 ч)",
-            "10 активов (64)\nТочное ДП (1,97 с)",
+            "10 активов (64)\nТочное ДП (2,84 с)",
             "50 активов (64)\nАрхив. база (1 ч)",
             "50 активов (64)\nOA-MILP (HiGHS)",
             "200 активов, λ=1e-6 (8)\nQIcing (PR #105)",
@@ -211,7 +208,7 @@ QOBLIB_TEXT = {
         "right_title": "Графы (незав. множ.): верхние оценки",
         "right_xlabel": "Верхняя оценка макс. незав. множ. (лог.)",
         "right_legend": ["Архив. база (2 ч)", "Сертиф. оценка LP"],
-        "footnote": "",
+        "footnote": "Все 382 решения для QOBLIB мы получили на Dantzig. На 18-ядерном Xeon мы вычислили только оценки LP для нерешённых задач на графах.",
         "sec_unit": "с",
     },
 }
@@ -602,9 +599,6 @@ def render_qoblib_spotlight(langs=("en", "es", "ru")):
             return f"{v:,}".replace(",", sep)
 
         mis_names = [f"{nm}\n(n={fmt_int(nv)})" for nm, nv in mis_base]
-        has_header = bool(t["suptitle"])
-        has_footer = bool(t["footnote"])
-        height = 5.5 if (has_header or has_footer) else 4.6
         with plt.rc_context({
             "font.family": "DejaVu Sans",
             "font.size": 11.0,
@@ -613,7 +607,7 @@ def render_qoblib_spotlight(langs=("en", "es", "ru")):
             "svg.fonttype": "none",
             "svg.hashsalt": f"qoblib-spotlight-{lang}",
         }):
-            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, height), dpi=160, gridspec_kw={"width_ratios": [1.08, 1.0]})
+            fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.0, 4.6), dpi=160, gridspec_kw={"width_ratios": [1.08, 1.0]})
             fig.patch.set_facecolor("white")
 
             # Left panel: 06-portfolio
@@ -741,13 +735,8 @@ def render_qoblib_spotlight(langs=("en", "es", "ru")):
                 columnspacing=0.9,
             )
 
-            if has_header:
-                fig.suptitle(t["suptitle"], fontsize=13.6, fontweight="bold", color="#202122", y=0.965)
-            if has_footer:
-                fig.text(0.5, 0.02, t["footnote"], ha="center", va="bottom", fontsize=7.9, color="#555555", linespacing=1.4)
-                fig.subplots_adjust(left=0.22, right=0.95, top=0.77, bottom=0.20, wspace=0.46)
-            else:
-                fig.subplots_adjust(left=0.22, right=0.95, top=0.81, bottom=0.14, wspace=0.46)
+            fig.text(0.5, 0.025, t["footnote"], ha="center", va="bottom", fontsize=8.5, color="#555555")
+            fig.subplots_adjust(left=0.22, right=0.95, top=0.85, bottom=0.18, wspace=0.46)
 
             stem = OUT / f"qoblib-spotlight-{lang}"
             fig.savefig(stem.with_suffix(".png"), dpi=160, facecolor="white")

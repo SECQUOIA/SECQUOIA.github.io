@@ -303,15 +303,23 @@ A nuestro juicio, los 56 temas medidos y los 27 resultados teóricos no medidos 
 
 Al margen del manuscrito sobre MINLPLib [[5]](#ref-gusev2026minlp), comprobamos que los métodos exactos de programación dinámica booleana del [Suplemento A, Cap. 38](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=559) se aplican directamente a bancos de pruebas QUBO puros y admiten nuevas extensiones.
 Aplicados directamente, demuestran la optimalidad de los 11 modelos de torneos de QPLIB que aún carecían de demostración en nuestro conjunto de datos de referencia (`QUBOLib.jl`) y se combinan de forma natural con nuestras herramientas de preprocesamiento QUBO en miles de instancias de prueba.
-En [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), esta misma línea de trabajo cerró decenas de modelos abiertos de portafolios (mediante programación dinámica exacta y [HiGHS](https://highs.dev/)) y, mediante una relajación de programación lineal (LP) certificada con cortes de clique y de ciclo impar, redujo drásticamente las cotas superiores en grandes grafos sin resolver de conjunto independiente ([Figura 4](#qoblib-spotlight)).
 
-*TODO: añadir enlaces al código complementario, los envíos a QOBLIB y la preimpresión sobre preprocesamiento QUBO.*
+En [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), la programación dinámica (PD) exacta resolvió los 64 modelos de portafolios de 10 activos en **2,84 s en total**, incluidos los 38 que el solucionador de referencia dejó sin resolver tras una hora.
+Con las cotas duales que [HiGHS](https://highs.dev/) 1.16.1 calculó en coma flotante, certificamos la optimalidad en 24 de los 64 modelos de 50 activos y en los 8 modelos de 200 activos con λ = 10⁻⁶ ([Figura 4](#qoblib-spotlight)).
+Incluso tras redondearlas hacia abajo, las cotas superaron el valor entero inmediatamente inferior al óptimo por un margen mínimo de 0,8508 y 0,8576, respectivamente.
+
+En `07-independentset`, la PD exacta con fusión de estados y poda mediante cubrimientos por cliques resolvió 30 de los 50 grafos.
+En cuatro grafos grandes aún sin resolver, mejoramos las cotas superiores con una relajación certificada de programación lineal (LP) con cortes de clique y de ciclo impar.
+
+Publicamos el [código y el informe técnico](https://github.com/SECQUOIA/qubo-dp-qoblib) de ambos envíos a QOBLIB.
+El [PR #120](https://github.com/ZIB-AOPT/QOBLIB/pull/120) incluye los portafolios de 10 y 50 activos y las soluciones del problema del conjunto independiente.
+El [PR #121](https://github.com/ZIB-AOPT/QOBLIB/pull/121) añade los portafolios de 3, 4, 5, 200 y 400 activos.
 
 <figure id="qoblib-spotlight" class="article-figure">
   <a href="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-es.png' | relative_url }}" title="Abrir el gráfico de resultados en QOBLIB a tamaño completo">
     <img src="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-es.webp' | relative_url }}" alt="Gráfico en dos paneles de los resultados en QOBLIB. Izquierda: los óptimos certificados de portafolios pasan de 26 a 64 de 64 en modelos de 10 activos, de 16 a 24 de 64 en modelos de 50 activos (con cotas mejoradas en los 48 modelos previamente abiertos, quedando 40 abiertos) y de 0 a 8 de 8 en modelos de 200 activos con lambda igual a 1e-6. Derecha: las cotas superiores de programación lineal (LP) certificadas reducen las cotas archivadas de 2 horas en cuatro grafos sin resolver de conjunto independiente (frb100-40 de 328 a 100, keller6 de 243 a 63, C4000-5 de 4.000 a 403 y sorrell7 de 268 a 237)." width="1600" height="736" loading="lazy" decoding="async">
   </a>
-  <figcaption><strong>Figura 4.</strong> Estudio independiente en QOBLIB (al 7 de diciembre de 2026). Izquierda: óptimos certificados en <code>06-portfolio</code> frente a las referencias archivadas de 1 hora y la propuesta abierta de la comunidad <a href="https://github.com/ZIB-AOPT/QOBLIB/pull/105">PR #105</a> (QIcing). Derecha: cotas superiores LP certificadas en cuatro grafos sin resolver de <code>07-independentset</code> frente a las referencias archivadas de 2 horas (hardware distinto).</figcaption>
+  <figcaption><strong>Figura 4.</strong> El panel izquierdo compara los óptimos certificados en <code>06-portfolio</code> con los resultados archivados de una hora y los de <a href="https://github.com/ZIB-AOPT/QOBLIB/pull/105">QIcing (PR #105)</a>. El derecho compara las cotas superiores de LP certificadas en cuatro grafos sin resolver con los resultados archivados de dos horas. En Dantzig calculamos las 382 soluciones enviadas a QOBLIB. Solo usamos la estación de trabajo con un Xeon de 18 núcleos para las cotas de LP de los grafos sin resolver. Los resultados archivados se obtuvieron en otros equipos.</figcaption>
 </figure>
 
 <h2 class="unnumbered" id="acknowledgments">Agradecimientos</h2>

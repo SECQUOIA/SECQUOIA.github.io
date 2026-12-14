@@ -302,15 +302,23 @@ In our judgment, the 56 measured topics and 27 unmeasured theory results represe
 
 Separately from the MINLPLib manuscript [[5]](#ref-gusev2026minlp), we saw that the exact Boolean dynamic-programming methods from [Supplement A, Ch. 38](https://sergey-gusev94.github.io/minlp-bench/supplement-a.pdf#page=559) apply straight away to pure QUBO benchmarks and can be extended further.
 Applied directly, they prove optimality for all 11 QPLIB tournament models that still lacked a proof in our reference data set (`QUBOLib.jl`) and pair naturally with our QUBO preprocessing tools across thousands of benchmark models.
-On [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), the same line of work closed dozens of open portfolio models (using exact dynamic programming and [HiGHS](https://highs.dev/)) and, with a certified linear-programming (LP) relaxation using clique and odd-cycle cuts, sharply tightened upper bounds on large unsolved independent-set graphs ([Figure 4](#qoblib-spotlight)).
 
-*TODO: add links to companion code, QOBLIB submissions, and the QUBO preprocessing preprint.*
+On [QOBLIB](https://github.com/ZIB-AOPT/QOBLIB) [[9]](#ref-koch2025qoblib), exact dynamic programming (DP) solved all 64 ten-asset portfolio models in **2.84 s total**, including 38 that the baseline solver left open after an hour.
+We used floating-point dual bounds from [HiGHS](https://highs.dev/) 1.16.1 to certify optimality for 24 of 64 models with 50 assets and all 8 models with 200 assets at λ = 10⁻⁶ ([Figure 4](#qoblib-spotlight)).
+Even after rounding down, the bounds exceeded the integer just below the optimum by at least 0.8508 and 0.8576, respectively.
+
+On `07-independentset`, exact state-merged DP with clique-cover pruning solved 30 of 50 graphs.
+For four large unsolved graphs, we tightened the upper bounds using a certified linear programming (LP) relaxation with clique and odd-cycle cuts.
+
+Our [code and technical report](https://github.com/SECQUOIA/qubo-dp-qoblib) cover both QOBLIB submissions.
+[PR #120](https://github.com/ZIB-AOPT/QOBLIB/pull/120) includes the 10- and 50-asset portfolios and the independent-set solutions.
+[PR #121](https://github.com/ZIB-AOPT/QOBLIB/pull/121) adds the portfolios with 3, 4, 5, 200, and 400 assets.
 
 <figure id="qoblib-spotlight" class="article-figure">
   <a href="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-en.png' | relative_url }}" title="Open the QOBLIB follow-up chart at full size">
     <img src="{{ '/assets/images/minlp-solver-agent-swarms/qoblib-spotlight-en.webp' | relative_url }}" alt="Two-panel QOBLIB follow-up chart. Left: certified portfolio optima rise from 26 to 64 of 64 on 10-asset models, from 16 to 24 of 64 on 50-asset models (tightening bounds on all 48 previously open models, leaving 40 open), and from 0 to 8 of 8 on 200-asset lambda=1e-6 models. Right: certified LP upper bounds drop archived 2-hour bounds on four unsolved independent-set graphs (frb100-40 from 328 to 100, keller6 from 243 to 63, C4000-5 from 4,000 to 403, sorrell7 from 268 to 237)." width="1600" height="736" loading="lazy" decoding="async">
   </a>
-  <figcaption><strong>Figure 4.</strong> Separate QOBLIB follow-up (as of December 7, 2026). Left: certified optima on <code>06-portfolio</code> versus archived 1-hour baselines and open community <a href="https://github.com/ZIB-AOPT/QOBLIB/pull/105">PR #105</a> (QIcing). Right: certified LP upper bounds on four unsolved <code>07-independentset</code> graphs versus archived 2-hour baselines (separate hardware).</figcaption>
+  <figcaption><strong>Figure 4.</strong> The left panel compares certified optima on <code>06-portfolio</code> with the archived one-hour runs and <a href="https://github.com/ZIB-AOPT/QOBLIB/pull/105">QIcing (PR #105)</a>. The right panel compares certified LP upper bounds on four unsolved graphs with the archived two-hour runs. We computed all 382 solutions submitted to QOBLIB on Dantzig. Only the LP bounds for the unsolved graphs came from an 18-core Xeon workstation. The archived runs used different hardware.</figcaption>
 </figure>
 
 <h2 class="unnumbered" id="acknowledgments">Acknowledgments</h2>
