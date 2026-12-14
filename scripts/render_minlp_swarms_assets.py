@@ -265,9 +265,9 @@ def render_covers(langs=("en", "es", "ru")):
     font_title = ImageFont.truetype(str(FONT_COND_BOLD), 50)
     font_sub = ImageFont.truetype(str(FONT_COND), 20)
     tags = {
-        "en": "MINLPLIB · PAIRED BENCHMARKS",
-        "es": "MINLPLIB · PRUEBAS PAREADAS",
-        "ru": "MINLPLIB · ПАРНЫЕ ТЕСТЫ",
+        "en": "MINLPLIB · 1,609 MODELS",
+        "es": "MINLPLIB · 1.609 MODELOS",
+        "ru": "MINLPLIB · 1609 МОДЕЛЕЙ",
     }
     sublabels = {
         "en": "TWO OPEN-SOURCE SOLVERS · SCIP & DISCOPT",

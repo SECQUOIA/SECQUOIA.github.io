@@ -7,7 +7,7 @@
   <text x="56" y="285" font-family="DejaVu Sans Condensed, sans-serif" font-size="44" font-weight="bold" fill="#f4f0e8">de la demostración al código</text>
   <line x1="56" y1="355" x2="148" y2="355" stroke="#ceb888" stroke-width="2.5"/>
   <text x="56" y="391" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" fill="#e2c68f">DOS SOLUCIONADORES ABIERTOS · SCIP Y DISCOPT</text>
-  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · PRUEBAS PAREADAS</text>
+  <text x="56" y="566" font-family="DejaVu Sans Condensed, sans-serif" font-size="20" font-weight="bold" fill="#a8a397">MINLPLIB · 1.609 MODELOS</text>
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <!-- Subtle outer panel -->
